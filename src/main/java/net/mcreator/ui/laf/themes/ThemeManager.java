@@ -45,6 +45,8 @@ import java.util.regex.Pattern;
 public class ThemeManager {
 
 	private static final Logger LOG = LogManager.getLogger("Theme Loader");
+	public static final String DEFAULT_THEME = "fluent_dark";
+	public static final String FALLBACK_THEME = "default_dark";
 
 	private static final Gson gson = new Gson();
 
@@ -139,12 +141,28 @@ public class ThemeManager {
 				return pack;
 		}
 
-		if (id.equals("default_dark"))
-			throw new RuntimeException("No themes present in MCreator");
+		Theme fallback = null;
+		for (Theme pack : THEMES) {
+			if (DEFAULT_THEME.equals(pack.getID())) {
+				fallback = pack;
+				break;
+			}
+		}
+		if (fallback == null) {
+			for (Theme pack : THEMES) {
+				if (FALLBACK_THEME.equals(pack.getID())) {
+					fallback = pack;
+					break;
+				}
+			}
+		}
+		if (fallback == null && !THEMES.isEmpty())
+			fallback = THEMES.iterator().next();
+		if (fallback == null)
+			throw new RuntimeException("No UI themes present");
 
-		LOG.warn("Default theme will be used due to missing theme: {}", id);
-
-		return getTheme("default_dark");
+		LOG.warn("Theme {} is not available, using fallback theme {}", id, fallback.getID());
+		return fallback;
 	}
 
 }

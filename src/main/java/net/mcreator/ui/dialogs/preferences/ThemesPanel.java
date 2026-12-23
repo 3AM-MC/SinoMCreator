@@ -78,7 +78,9 @@ public class ThemesPanel {
 
 	private void reloadThemesList() {
 		tmodel.removeAllElements();
-		ThemeManager.getThemes().stream().sorted(Comparator.comparing(Theme::getID)).forEach(tmodel::addElement);
+		ThemeManager.getThemes().stream().sorted(
+				Comparator.comparing((Theme theme) -> !ThemeManager.DEFAULT_THEME.equals(theme.getID()))
+						.thenComparing(Theme::getID)).forEach(tmodel::addElement);
 	}
 
 	static class ThemesListCellRenderer extends JPanel implements ListCellRenderer<Theme> {

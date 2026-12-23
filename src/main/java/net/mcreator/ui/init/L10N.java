@@ -41,6 +41,10 @@ public class L10N {
 	private static final Logger LOG = LogManager.getLogger("L10N");
 
 	public static final Locale DEFAULT_LOCALE = Locale.of("en", "US");
+	/**
+	 * Preferred language for fresh preferences. English remains available as the complete fallback bundle.
+	 */
+	public static final Locale DEFAULT_LANGUAGE = Locale.of("zh", "CN");
 
 	private static final Pattern NEWLINES = Pattern.compile("[\r\n]+");
 

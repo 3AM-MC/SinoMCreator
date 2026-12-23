@@ -55,7 +55,7 @@ public class HiddenSection extends PreferencesSection {
 				}
 			}
 		});
-		uiTheme = addEntry(new StringEntry("uiTheme", "default_dark"));
+		uiTheme = addEntry(new StringEntry("uiTheme", "fluent_dark"));
 		lastWebsiteNewsRead = addEntry(new StringEntry("lastWebsiteNewsRead", ""));
 		defenderExclusions = addEntry(new StringEntry("defenderExclusions",
 				"")); // empty if user was not asked yet, otherwise "added", "skipped" or "failed"

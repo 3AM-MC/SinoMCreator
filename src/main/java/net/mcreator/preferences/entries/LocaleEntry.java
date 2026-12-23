@@ -43,8 +43,12 @@ public class LocaleEntry extends PreferencesEntry<Locale> {
 	@Override public JComponent getComponent(Window parent, Consumer<EventObject> fct) {
 		List<Locale> locales = new ArrayList<>(L10N.getSupportedLocales());
 		locales.sort((a, b) -> {
+			if (a.equals(L10N.DEFAULT_LANGUAGE))
+				return b.equals(L10N.DEFAULT_LANGUAGE) ? 0 : -1;
+			if (b.equals(L10N.DEFAULT_LANGUAGE))
+				return 1;
 			if (a.equals(Locale.US))
-				return -1;
+				return b.equals(Locale.US) ? 0 : -1;
 			if (b.equals(Locale.US))
 				return 1;
 
