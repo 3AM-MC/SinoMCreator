@@ -1,77 +1,37 @@
-[![MCreator](https://mcreator.net/image/brand/mcreator300s.png)](https://mcreator.net/)
+# 3AM·SinoMCreator
 
-[![License](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square)](https://github.com/MCreator/MCreator/blob/master/LICENSE.txt)
-[![Build](https://img.shields.io/github/actions/workflow/status/MCreator/MCreator/test.yml?style=flat-square&branch=master)](https://github.com/MCreator/MCreator/actions/workflows/test.yml)
-[![Javadoc](https://img.shields.io/badge/java-doc-%44cc11?style=flat-square)](https://mcreator.github.io/MCreator)
-[![Download](https://img.shields.io/badge/Download-release-%2393c54b?style=flat-square)](https://mcreator.net/download)
-[![Donate](https://img.shields.io/badge/Donate-%E2%99%A1-%23ff7c00?style=flat-square)](https://mcreator.net/donate)
-# MCreator - Minecraft Mod Maker
+面向中文开发者的 MCreator 2026.3 本土化分支。保留 MCreator 的模组、数据包、资源包与附加包制作能力，重点调整构建来源、默认界面、内置生成器和分发依赖。
 
-<img align="right" width="300" src="https://mcreator.net/image/about/about1.png">
+> 本项目是基于上游 MCreator 的独立分支，不是 Pylo 官方发行版，也不代表上游认可或支持。
 
-https://mcreator.net/ - MCreator is a software used to make Minecraft Java Edition mods, Minecraft Bedrock Edition Add-Ons, and data packs using an intuitive easy-to-learn interface or with an integrated code editor. 
+## 主要改动
 
-It is used worldwide by Minecraft players, aspiring mod developers, [for education, online classes, and STEM workshops](https://mcreator.net/education).
+- **Gradle 与依赖仓库**：项目使用 Gradle 9.9.3；根工程、内置模板和五份内置插件的构建配置统一使用国内镜像，不写入 `distributionSha256Sum`。这是仓库配置层面的约束，第三方构建工具内部的直接请求见已知边界。
+- **默认简体中文**：新用户的默认界面语言为简体中文，已有的语言偏好不会被覆盖。
+- **内置生成器**：自带 Forge 26.3、Fabric 26.3、Fabric 26.4.1 和 Fabric 1.21.1 四款生成器插件。
+- **默认主题**：内置 Fluent 主题与 Fluent Dark；新用户默认使用 `fluent_dark`，主题缺失时退回 `default_dark`。
+- **启动与隐私**：禁用 Google Analytics、Discord Rich Presence 和上游更新/资讯/每周推荐请求；移除开始页的资讯区块、官网点击跳转和检查更新菜单。用户主动打开的帮助与社区链接保留。
+- **品牌**：窗口、开始页、启动画面、关于页、应用图标和 Windows 发行元数据使用 `3AM·SinoMCreator`；保留上游 GPL 许可、事实署名和第三方许可。
+- **发行输入**：平台准备脚本只使用本地预置的构建工具归档，缺少归档时明确失败；Windows 签名时间戳仅在显式配置时启用。
 
-## Download, community, and support
+## 构建源码
 
-This repository page is for people looking to contribute to MCreator. Visit https://mcreator.net/ to download MCreator distribution and to engage in the community. Check https://mcreator.net/support to find the support, forums, knowledge base, and more.
+准备 JDK 25。宿主含 Chromium 界面组件，编译需使用带 `jcef` 模块的 JBR 25 或将 JCEF 加入模块路径。Gradle Wrapper 会按项目配置获取 Gradle 9.9.3。
 
-Download MCreator binary distributions on https://mcreator.net/download.
+```powershell
+.\gradlew.bat --no-daemon compileJava
+```
 
-You can also download MCreator from Microsoft Store as a donation to the project and get automatic updates as a bonus.
+Linux / macOS 使用 `./gradlew --no-daemon compileJava`。不同开发机的 JDK/JBR 路径通过环境变量或 Gradle 工具链参数提供，不要把本机路径提交到仓库。
 
-[<img src="https://get.microsoft.com/images/en-us%20dark.svg" width="180">](https://mcreator.net/msstore)
+插件源码同步、运行目录重建和静态检查见 [本土化模块说明](sino/README.md)。
 
-## Development
+## 验证范围
 
-To clone this repository, run `git clone --recursive https://github.com/MCreator/MCreator.git`.
+已完成的验证包括静态配置检查、内置插件运行目录审计、五份插件的真实离线重建和宿主编译。尚未完成图形界面端到端验收、四个生成器新建工程后的联网构建验收，以及 Windows 安装包的实际产出与安装测试。详细边界见 [本土化模块说明](sino/README.md)。
 
-MCreator uses Gradle build system to manage the building and exporting. Use `runMCreator` task to run test MCreator.
+## 许可证与上游署名
 
-> [!TIP]
-> It is recommended to use Intellij IDEA for development and testing. Learn more about the development process, and 
-tips on [MCreator developers wiki](https://github.com/MCreator/MCreator/wiki).
+MCreator 及其兼容代码按 GPL-3.0（及其文件声明的例外）发布，版权归 Pylo 与上游贡献者所有；原许可证与第三方声明保留在 `LICENSE.txt` 和 `license/`。新增的本土化配置与独立品牌资源不属于上游官方发行物。MCreator、Pylo 名称及原标识仅用于说明来源与事实署名；新发行物使用 `3AM·SinoMCreator` 名称和独立图形标识，避免与官方发行版混淆。
 
-## Contributing
-
-You are welcome to support this project by opening pull requests. Read more about contributing in our [contributing guidelines](CONTRIBUTING.md).
-Before we can use your code, you must sign the [MCreator CLA](https://cla-assistant.io/MCreator/MCreator).
-
-Big thanks to [all the people](https://github.com/MCreator/MCreator/graphs/contributors) who already contributed to MCreator! 💚
-
-<a href="https://github.com/MCreator/MCreator/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=MCreator/MCreator" width="615"/>
-</a>
-
-### Translations
-
-> [!TIP]
-> If you would like to help us translate MCreator to your language, join us on [translate.mcreator.net](https://translate.mcreator.net/)! If your language is not on the list yet, feel free to suggest us to add it.
-
-## License and trademark
-
-MCreator is licensed under the GPL-3.0 license (with exceptions implemented as specified in section 7 of GPL-3.0) if not otherwise stated in source files or other files of this project. Copyright 2020 Pylo and [contributors](https://github.com/MCreator/MCreator/graphs/contributors).
-
-MCreator is a trademark of Pylo. Custom distributions of this software may not include Pylo or MCreator trademark (trademark name and logo) to not confuse the software with the official distribution of MCreator project.
-MCreator and Pylo brand files in this repository are not covered by the GPL-3.0 license.
-
-MCreator uses several third-party libraries and projects. License files, attributions, and credits for these projects are located in the `license` subdirectory.
-
-Some code generators use official Minecraft mappings. 
-The use of these mappings is covered under a license by Microsoft. You should
-be fully aware of this license and the fact your mod may use these mappings.
-At the time of writing, the license is:
-
-> © 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear 
-> the risk of using them. You may copy and use the mappings for development purposes, 
-> but you may not redistribute the mappings complete and unmodified. 
-> Microsoft makes no warranties, express or implied, with respect to the mappings 
-> provided here.  Use and modification of this document or the source code (in any form) 
-> of Minecraft: Java Edition is governed by the Minecraft End User License Agreement 
-> available at https://account.mojang.com/documents/minecraft_eula.
-
-## Notice
-
-> [!IMPORTANT]
-> NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+MCreator 上游项目与文档：<https://mcreator.net/>。本项目的问题与修改请提交到本分支仓库，不要以上游官方名义发布。
