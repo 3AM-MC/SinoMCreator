@@ -35,3 +35,8 @@ hs_err_pid*
 .AppleDouble
 .LSOverride
 /.idea/runConfigurations.xml
+
+#SINOMCREATOR LOCAL BUILD CACHE
+#===============================
+/sino/gradle-user-home/
+/sino/.vendor-tmp/
