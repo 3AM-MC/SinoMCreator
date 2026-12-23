@@ -1,0 +1,6 @@
+global_templates:
+  - template: elementinits/blockentities.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/init/@JavaModNameBlockEntities.java"
+  - template: elementinits/blockentityrenderers.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/init/@JavaModNameBlockEntityRenderers.java"
+    condition: "${w.getGElementsOfType('block')?filter(e -> e.renderType() == 4)?size != 0}"

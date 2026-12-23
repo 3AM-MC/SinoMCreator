@@ -1,0 +1,70 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.18-SNAPSHOT'
+}
+
+// All Loom-owned downloads use BMCLAPI.
+ext.loom_libraries_base = 'https://bmclapi2.bangbang93.com/maven/'
+ext.loom_resources_base = 'https://bmclapi2.bangbang93.com/assets/'
+ext.loom_version_manifests = 'https://bmclapi2.bangbang93.com/mc/game/version_manifest.json'
+
+// Fixed China-only project repositories. Plugin resolution is configured in settings.gradle.
+repositories {
+    maven {
+        name = 'AliyunPublic'
+        url = 'https://maven.aliyun.com/repository/public'
+    }
+    maven {
+        name = 'AliyunCentral'
+        url = 'https://maven.aliyun.com/repository/central'
+    }
+    maven {
+        name = 'TencentPublic'
+        url = 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/'
+    }
+    maven {
+        name = 'HuaweiPublic'
+        url = 'https://repo.huaweicloud.com/repository/maven/'
+    }
+    maven {
+        name = 'BMCLAPI'
+        url = 'https://bmclapi2.bangbang93.com/maven/'
+    }
+}
+
+version = '1.0'
+base.archivesName = "modid"
+
+loom {
+    if (file("src/main/resources/META-INF/${modid}.classtweaker").exists())
+        accessWidenerPath = file("src/main/resources/META-INF/${modid}.classtweaker")
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${generator.getGeneratorMinecraftVersion()}"
+    implementation "net.fabricmc:fabric-loader:0.20.1"
+
+    // Fabric API
+    implementation "net.fabricmc.fabric-api:fabric-api:${generator.getGeneratorBuildFileVersion()}+${generator.getGeneratorMinecraftVersion()}"
+}
+
+// We need to do this because MCreator doesn't allow to split armor textures in multiple folders
+tasks.named('processResources', ProcessResources) {
+    doLast {
+        copy {
+            from(layout.buildDirectory.dir("resources/main/assets/${modid}/textures/entity/equipment/humanoid"))
+            into(layout.buildDirectory.dir("resources/main/assets/${modid}/textures/entity/equipment/humanoid_leggings"))
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+apply from: 'mcreator.gradle'

@@ -1,0 +1,42 @@
+plugins {
+    id 'fabric-loom' version '1.19-SNAPSHOT'
+}
+
+apply from: 'gradle/network-profile.gradle'
+
+base.archivesName = "modid"
+version = '1.0'
+group = 'com.yourname.modid'
+actualmodid = '${modid}'
+
+loom {
+    mixin {
+        useLegacyMixinAp = true
+        defaultRefmapName = actualmodid + ".refmap.json"
+    }
+
+    if (file("src/main/resources/${modid}.accesswidener").exists())
+        accessWidenerPath = file("src/main/resources/${modid}.accesswidener")
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${generator.getGeneratorMinecraftVersion()}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:0.20.1"
+
+    // Fabric API
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${generator.getGeneratorBuildFileVersion()}+${generator.getGeneratorMinecraftVersion()}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+    it.options.encoding = 'UTF-8'
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+apply from: 'mcreator.gradle'

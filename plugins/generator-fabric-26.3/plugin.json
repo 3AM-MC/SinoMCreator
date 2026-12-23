@@ -1,0 +1,11 @@
+{
+  "id": "generator-fabric-26.3",
+  "weight": 0,
+  "info": {
+    "name": "Minecraft Fabric 26.3 Generator",
+    "version": "2026.3-2.10.6.49",
+    "description": "Fabric generator for Minecraft 26.3",
+    "author": "LitQA",
+    "credits": "Goldorion, NerdyPuzzle, Spectrall, Moegirl Deepseek; based on the official Fabric-Generator-MCreator"
+  }
+}

@@ -1,0 +1,27 @@
+templates:
+  - template: specialentity/specialentity.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/entity/@NAMEEntity.java"
+  - template: specialentity/specialentity_renderer.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/client/renderer/@NAMERenderer.java"
+  - template: specialentity/specialentity_item.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/item/@NAMEItem.java"
+  - template: json/special_entity_item.json.ftl
+    writer: json
+    name: "@MODASSETSROOT/models/item/@registryname.json"
+
+base_types:
+  - item
+  - entity
+  - dispensebehavior
+
+tags:
+  - tag: ITEMS:minecraft:boats
+    condition: "!isBoatChestVariant()"
+  - tag: ITEMS:minecraft:chest_boats
+    condition: "isBoatChestVariant()"
+
+localizationkeys:
+  - key: entity.@modid.@registryname
+    mapto: name
+  - key: item.@modid.@registryname
+    mapto: name

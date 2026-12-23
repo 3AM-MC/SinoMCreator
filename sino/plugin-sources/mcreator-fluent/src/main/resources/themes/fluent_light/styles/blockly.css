@@ -1,0 +1,253 @@
+/* MCreator Fluent - Blockly surface styling */
+
+body {
+    fill: var(--backgroundColor);
+}
+
+#blockly {
+    background: var(--backgroundColor);
+}
+
+.blocklySvg {
+    background-color: var(--backgroundColor) !important;
+}
+
+.blocklyMainBackground {
+    fill: var(--backgroundColor) !important;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.22);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.38);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+.blocklyToolbox,
+.blocklyToolboxDiv {
+    background-color: rgba(243, 243, 243, 0.84) !important;
+    color: var(--foregroundColor) !important;
+    border-right: 1px solid rgba(0, 0, 0, 0.10);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+}
+
+.blocklyToolboxCategoryContainer {
+    outline: none;
+    padding: 2px 6px;
+}
+
+.blocklyToolboxCategoryGroup {
+    padding: 4px 0;
+}
+
+.blocklyToolboxCategory {
+    background-color: transparent !important;
+    color: var(--foregroundColor) !important;
+    border-radius: 6px;
+}
+
+.blocklyToolboxCategory:not(.blocklyToolboxSelected):hover,
+.blocklyToolboxCategoryContainer:hover {
+    background-color: rgba(0, 0, 0, 0.06) !important;
+}
+
+.blocklyToolboxCategory.blocklyToolboxSelected,
+.blocklyToolboxSelected .blocklyToolboxCategory {
+    background-color: rgba(0, 103, 192, 0.12) !important;
+    border-radius: 6px;
+}
+
+.blocklyToolboxSelected .blocklyToolboxCategoryLabel,
+.blocklyToolboxCategoryLabel {
+    color: var(--foregroundColor) !important;
+}
+
+.blocklyTreeRow {
+    background-color: transparent;
+    color: var(--foregroundColor);
+    border-radius: 6px;
+}
+
+.blocklyTreeLabel {
+    color: var(--foregroundColor);
+}
+
+.blocklyTreeRow:not(.blocklyTreeSelected):hover {
+    background-color: rgba(0, 0, 0, 0.06) !important;
+    color: var(--foregroundColor) !important;
+}
+
+.blocklyTreeRow.blocklyTreeSelected,
+.blocklyTreeSelected {
+    background-color: rgba(0, 103, 192, 0.12) !important;
+    border-radius: 6px;
+}
+
+.blocklyTreeRow.blocklyTreeSelected .blocklyTreeLabel,
+.blocklyTreeSelected .blocklyTreeLabel {
+    color: var(--foregroundColor) !important;
+}
+
+.blocklyTreeSeparator {
+    border-bottom: solid rgba(0, 0, 0, 0.10) 1px;
+}
+
+.blocklyFlyout {
+    background-color: rgba(250, 250, 250, 0.84);
+    -webkit-backdrop-filter: blur(16px) saturate(130%);
+    backdrop-filter: blur(16px) saturate(130%);
+}
+
+.blocklyFlyoutBackground {
+    fill: rgba(248, 248, 248, 0.88) !important;
+    fill-opacity: 1;
+}
+
+.blocklyScrollbarVertical .blocklyScrollbarHandle,
+.blocklyScrollbarHorizontal .blocklyScrollbarHandle {
+    fill: rgba(0, 0, 0, 0.28);
+}
+
+.blocklyScrollbarVertical:hover .blocklyScrollbarHandle,
+.blocklyScrollbarHorizontal:hover .blocklyScrollbarHandle {
+    fill: rgba(0, 0, 0, 0.45);
+}
+
+.whlab > .blocklyFlyoutLabelText {
+    fill: var(--foregroundColor) !important;
+}
+
+.blocklyDropDownDiv {
+    background: rgba(249, 249, 249, 0.94) !important;
+    border-color: rgba(0, 0, 0, 0.10) !important;
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+}
+
+.blocklyDropDownDiv .blocklyMenuItemContent {
+    color: var(--foregroundColor) !important;
+}
+
+.blocklyDropDownDiv .goog-menuitem-content {
+    color: var(--foregroundColor) !important;
+}
+
+.blocklyTooltipDiv {
+    background-color: rgba(249, 249, 249, 0.94);
+    color: var(--foregroundColor);
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    border-radius: 6px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+}
+
+.blocklyToast {
+    background-color: rgba(249, 249, 249, 0.94);
+    color: var(--foregroundColor);
+    border-color: rgba(0, 0, 0, 0.10);
+    border-radius: 8px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+}
+
+.blocklyToast .blocklyToastCloseButton {
+    color: var(--foregroundColor);
+}
+
+.blocklyWidgetDiv .blocklyMenu {
+    background: rgba(249, 249, 249, 0.94) !important;
+    border-color: rgba(0, 0, 0, 0.10) !important;
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+}
+
+.blocklyWidgetDiv .blocklyMenuItemContent {
+    color: var(--foregroundColor);
+}
+
+.blocklyWidgetDiv .blocklyMenuItemDisabled .blocklyMenuItemContent {
+    color: var(--altForegroundColor);
+}
+
+.blocklyWidgetDiv .goog-menu {
+    background: rgba(249, 249, 249, 0.94) !important;
+    border-color: rgba(0, 0, 0, 0.10) !important;
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+}
+
+.blocklyWidgetDiv .goog-menuitem-content {
+    color: var(--foregroundColor);
+}
+
+.blocklyWidgetDiv .goog-menuitem-disabled .goog-menuitem-content {
+    color: var(--altForegroundColor);
+}
+
+.blocklyCommentTextarea {
+    background: var(--altBackgroundColor);
+    color: var(--foregroundColor);
+    border-radius: 6px;
+}
+
+.blocklyMutatorBackground {
+    fill: var(--backgroundColor);
+    stroke-width: 0;
+}
+
+.blocklySelected > .blocklyPath {
+    stroke: var(--foregroundColor) !important;
+    stroke-width: 2px !important;
+}
+
+.blocklyHtmlTextAreaInput {
+    background: var(--altBackgroundColor);
+    color: var(--foregroundColor);
+}
+
+.blocklyMultilineHint {
+    background-color: var(--secondAltBackgroundColor);
+    color: var(--altForegroundColor);
+    border-top-color: rgba(0, 0, 0, 0.10);
+}
+
+.blocklyMultilineHintKey {
+    background-color: var(--altBackgroundColor);
+    border-color: rgba(0, 0, 0, 0.10);
+    color: var(--foregroundColor);
+}
+
+.thrasos-renderer .blocklyPath {
+    stroke: var(--altBackgroundColor);
+}
+
+.injectionDiv {
+    --blockly-active-node-color: var(--foregroundColor) !important;
+}

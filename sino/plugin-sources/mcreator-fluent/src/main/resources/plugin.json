@@ -1,0 +1,17 @@
+{
+  "id": "mcreator_fluent",
+  "supportedversions": [
+    2026001,
+    2026002,
+    2026003
+  ],
+  "weight": 0,
+  "info": {
+    "name": "MCreator Fluent",
+    "version": "2026.0-0.1.8.624-beta",
+    "description": "Restyles MCreator with the Microsoft Fluent Design language: rounded controls, crisp surfaces and soft mica-style artwork.",
+    "author": "LitQA, LinLing",
+    "credits": "Special thanks to Lin Ling for her sweet help on this project.",
+    "license": "CC BY-NC 4.0"
+  }
+}

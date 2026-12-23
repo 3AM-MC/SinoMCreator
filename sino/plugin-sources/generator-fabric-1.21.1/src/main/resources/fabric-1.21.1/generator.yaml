@@ -1,0 +1,208 @@
+name: Fabric for @minecraft (@buildfileversion)
+status: experimental
+buildfileversion: 0.116.19
+subversion: 1
+
+import:
+  - datapack-1.21.1
+  - neoforge-1.21.1:
+    exclude:
+      - procedures
+      - triggers
+
+# Gradle task definitions
+gradle:
+  sync_task: genSourcesWithCfr
+  run_client: runClient
+  run_server: runServer
+  export_file: "build/libs/modid-1.0.jar"
+
+import_formatter:
+  duplicates_whitelist:
+    - java.util
+    - net.minecraft
+    - net.fabricmc
+  priority_imports:
+    Environment: net.fabricmc.api
+    FabricLoader: net.fabricmc.loader.api
+    Nullable: org.jetbrains.annotations
+    Codec: com.mojang.serialization
+    SoundEvent: net.minecraft.sounds
+    Blocks: net.minecraft.world.level.block
+    Items: net.minecraft.world.item
+    Multimap: com.google.common.collect
+    ImmutableSet: com.google.common.collect
+    ImmutableMap: com.google.common.collect
+    Iterables: com.google.common.collect
+    Attributes: net.minecraft.world.entity.ai.attributes
+    Keyframe: net.minecraft.client.animation
+    Potion: net.minecraft.world.item.alchemy
+    MapColor: net.minecraft.world.level.material
+
+# base generator roots
+source_root: "@WORKSPACEROOT/src/main/java"
+res_root: "@WORKSPACEROOT/src/main/resources"
+mod_assets_root: "@RESROOT/assets/@modid"
+mod_data_root: "@RESROOT/data/@modid"
+
+# specific resource folders
+sounds_dir: "@MODASSETSROOT/sounds"
+structures_dir: "@MODDATAROOT/structure"
+block_textures_dir: "@MODASSETSROOT/textures/block"
+item_textures_dir: "@MODASSETSROOT/textures/item"
+entity_textures_dir: "@MODASSETSROOT/textures/entities"
+effect_textures_dir: "@MODASSETSROOT/textures/mob_effect"
+particle_textures_dir: "@MODASSETSROOT/textures/particle"
+screen_textures_dir: "@MODASSETSROOT/textures/screens"
+armor_textures_dir: "@MODASSETSROOT/textures/models/armor"
+other_textures_dir: "@MODASSETSROOT/textures"
+
+# vanilla resources
+vanilla_resources_jar: ".*-merged-.*.jar"
+vanilla_block_textures_dir: "assets/minecraft/textures/block"
+vanilla_item_textures_dir: "assets/minecraft/textures/item"
+
+base_templates:
+  - template: modbase/mod.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/@JavaModName.java"
+  - template: modbase/variableslist.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/network/@JavaModNameVariables.java"
+    condition: hasVariables()
+  - template: modbase/triggersupport.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/trigger/@JavaModNameTriggers.java"
+  - template: elementinits/features.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/init/@JavaModNameFeatures.java"
+  - template: elementinits/dispensebehaviors.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/init/@JavaModNameDispenseBehaviors.java"
+  - template: elementinits/armorrenderers.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/init/@JavaModNameArmorRenderers.java"
+  - template: mixin/BlockItemMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/BlockItemMixin.java"
+  - template: mixin/ResultSlotMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/ResultSlotMixin.java"
+  - template: mixin/FurnaceResultSlotMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/FurnaceResultSlotMixin.java"
+  - template: mixin/ItemStackMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/ItemStackMixin.java"
+  - template: mixin/LivingEntityMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/LivingEntityMixin.java"
+  - template: mixin/EntityThunderMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/EntityThunderMixin.java"
+  - template: mixin/TamableAnimalMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/TamableAnimalMixin.java"
+  - template: mixin/MobMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/MobMixin.java"
+  - template: mixin/PlayerSleepMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/PlayerSleepMixin.java"
+  - template: mixin/ItemEntityMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/ItemEntityMixin.java"
+  - template: mixin/PlayerEventsMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/PlayerEventsMixin.java"
+  - template: mixin/FishingHookMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/FishingHookMixin.java"
+  - template: mixin/HoeItemMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/HoeItemMixin.java"
+  - template: mixin/ExperienceOrbMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/ExperienceOrbMixin.java"
+  - template: mixin/ExplosionMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/ExplosionMixin.java"
+  - template: mixin/FarmBlockMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/FarmBlockMixin.java"
+  - template: mixin/CropGrowthMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/CropGrowthMixin.java"
+  - template: mixin/SaplingGrowthMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/SaplingGrowthMixin.java"
+  - template: mixin/EntityDimensionMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/EntityDimensionMixin.java"
+  - template: mixin/PlayerCriticalMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/PlayerCriticalMixin.java"
+  - template: mixin/MinecraftAttackMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/MinecraftAttackMixin.java"
+  - template: mixin/MinecraftUseItemMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/MinecraftUseItemMixin.java"
+  - template: mixin/ServerPlayerDimensionMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/ServerPlayerDimensionMixin.java"
+  - template: mixin/PlayerAdvancementsMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/PlayerAdvancementsMixin.java"
+  - template: mixin/CommandManagerMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/CommandManagerMixin.java"
+  - template: item/craftingremaindersetter.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/item/CraftingRemainderSetter.java"
+  - template: mixin/ItemCraftingRemainderMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/ItemCraftingRemainderMixin.java"
+  - template: modbase/enchantmentpower.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/init/@JavaModNameEnchantmentPower.java"
+  - template: mixin/EnchantmentMenuMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/EnchantmentMenuMixin.java"
+  - template: mixin/SkyboxRendererMixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/SkyboxRendererMixin.java"
+    condition: "${w.getGElementsOfType('dimension')?filter(e -> e.enableCustomSkyboxTextures || e.enableCustomSunMoonTextures)?size != 0}"
+  - template: modbase/mod_client.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/@JavaModNameClient.java"
+  - template: modbase/fabric.mod.json.ftl
+    writer: json
+    name: "@RESROOT/fabric.mod.json"
+  - template: pack.mcmeta.ftl # loaded from datapack generator
+    writer: json
+    name: "@RESROOT/pack.mcmeta"
+  - template: modbase/sounds.json.ftl
+    writer: json
+    name: "@MODASSETSROOT/sounds.json"
+    condition: hasSounds()
+  - template: modbase/sounds.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/init/@JavaModNameSounds.java"
+    condition: hasSounds()
+  - template: elementinits/tabs.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/init/@JavaModNameTabs.java"
+    condition: hasItemsInTabs()
+  - template: elementinits/javamodels.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/init/@JavaModNameModels.java"
+    condition: hasJavaModels()
+  - template: modbase/accesswidener.ftl
+    usercodeComment: "#"
+    writer: file
+    name: "@RESROOT/@modid.accesswidener"
+  - template: modbase/mixin.json.ftl
+    writer: json
+    name: "@RESROOT/@modid.mixins.json"
+
+java_models:
+  key: mojmap-1.21.x
+  compatible: [mojmap-1.17.x, mojmap-1.18.x, mojmap-1.19.x, mojmap-1.20.x]
+  requested_key_words: [ModelPart, ~ModelRenderer]
+
+sources_setup_tasks:
+  - task: copy_models
+    type: JAVA_viatemplate
+    cleanupBeforeCopy: true
+    template: javamodel.java.ftl
+    to: "@SRCROOT/@BASEPACKAGEPATH/client/model"
+  - task: copy_model_animations
+    type: JAVA_viatemplate
+    cleanupBeforeCopy: true
+    template: javaanimation.java.ftl
+    to: "@SRCROOT/@BASEPACKAGEPATH/client/model/animations"
+
+tags:
+  template: tags.json.ftl # loaded from datapack generator
+  name: "@RESROOT/data/@namespace/tags/@folder/@name.json"
+
+language_file:
+  format: json
+  root_folder: "@MODASSETSROOT/lang/"
+  langfile_name: "@langname.json"
+
+resources_setup_tasks:
+  - task: copy_file
+    from: "@MODASSETSROOT/textures/@modpicture.png"
+    to: "@RESROOT/logo.png"
+  - task: copy_models
+    type: OBJ_inlinetextures
+    prefix: "@modid:block/"
+    to: "@MODASSETSROOT/models/item"
+  - task: copy_models
+    type: JSON_noinlinetextures
+    to: "@MODASSETSROOT/models/custom"
+
+
+

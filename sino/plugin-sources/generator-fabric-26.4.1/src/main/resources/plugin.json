@@ -1,0 +1,12 @@
+{
+  "id": "generator-fabric-${mcVersion}",
+  "weight": 0,
+  "dependencies": ["generator-26.3.x"],
+  "info": {
+    "name": "Minecraft Fabric ${mcVersion} Generator",
+    "version": "${pluginVersion}",
+    "description": "Fabric generator for Minecraft ${mcVersion}",
+    "author": "LitQA, LinLing",
+    "credits": "Special thanks to Lin Ling for her sweet help on this project. Based on the official MCreator project."
+  }
+}

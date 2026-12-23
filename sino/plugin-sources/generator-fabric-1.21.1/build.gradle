@@ -1,0 +1,59 @@
+plugins {
+    id 'java'
+}
+
+group = 'net.mcreator.plugin'
+version = project.property('pluginVersion')
+
+def mcreatorPath = project.findProperty('mcreator_path') ?: System.getenv('MCREATOR_PATH')
+if (mcreatorPath == null || mcreatorPath.toString().trim().isEmpty()) {
+    throw new GradleException('mcreator_path is not set. Set it in gradle.properties, pass -Pmcreator_path=<path> or define MCREATOR_PATH.')
+}
+def mcreatorLib = file("${mcreatorPath}/lib")
+if (!mcreatorLib.isDirectory()) {
+    throw new GradleException("MCreator lib directory not found: ${mcreatorLib}")
+}
+
+// The version has a single source: pluginVersion in gradle.properties. plugin.json keeps the
+// placeholder and the archive build substitutes the value, so no literal version is ever committed.
+def pluginJsonFile = file('plugin.json')
+def pluginJsonVersion = new groovy.json.JsonSlurper().parseText(pluginJsonFile.text).info.version.toString()
+if (pluginJsonVersion != '${pluginVersion}') {
+    throw new GradleException('plugin.json must keep the placeholder value for info.version, found: ' + pluginJsonVersion)
+}
+
+apply from: 'gradle/network-profile.gradle'
+
+dependencies {
+    implementation fileTree(dir: mcreatorLib, include: ['*.jar'])
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+compileJava {
+    options.encoding = 'UTF-8'
+}
+
+// The plugin itself is a plain zip: plugin.json and LICENSE at the archive root and the generator
+// definitions below fabric-1.21.1/. MCreator loads the archive as a generator plugin.
+tasks.register('buildPlugin', Zip) {
+    group = 'build'
+    description = 'Packages the generator plugin archive expected by MCreator.'
+    archiveFileName = 'generator-fabric-1.21.1.zip'
+    destinationDirectory = layout.buildDirectory.dir('dist')
+    from('plugin.json') {
+        expand(pluginVersion: project.version.toString())
+    }
+    from('LICENSE')
+    from('src/main/resources') {
+        include 'fabric-1.21.1/**'
+    }
+}
+
+tasks.named('build') {
+    dependsOn 'buildPlugin'
+}
