@@ -148,8 +148,6 @@ public class PluginLoader extends URLClassLoader {
 				new ConfigurationBuilder().setClassLoaders(new ClassLoader[] { this }).setUrls(getURLs())
 						.setScanners(Scanners.Resources).setExpandSuperTypes(false));
 
-		checkForPluginUpdates();
-
 		// Sort regular plugin list
 		List<Plugin> sortedPlugins = new ArrayList<>(plugins);
 		Collections.sort(sortedPlugins);
@@ -299,33 +297,6 @@ public class PluginLoader extends URLClassLoader {
 		}
 
 		return plugin;
-	}
-
-	private void checkForPluginUpdates() {
-		if (MCreatorApplication.isInternet
-				&& PreferencesManager.PREFERENCES.notifications.checkAndNotifyForPluginUpdates.get()) {
-			pluginUpdates.addAll(plugins.parallelStream().map(plugin -> {
-				if (plugin.getInfo().getUpdateJSONURL() != null) {
-					if (!plugin.getInfo().getVersion().equals(PluginInfo.VERSION_NOT_SPECIFIED)) {
-						try {
-							String updateJSON = WebIO.readURLToString(plugin.getInfo().getUpdateJSONURL());
-							JsonObject updateData = JsonParser.parseString(updateJSON).getAsJsonObject()
-									.get(plugin.getID()).getAsJsonObject();
-							String version = updateData.get("latest").getAsString();
-							if (!version.equals(plugin.getPluginVersion())) {
-								return new PluginUpdateInfo(plugin, version, updateData.has("changes") ?
-										updateData.get("changes").getAsJsonArray().asList().stream()
-												.map(JsonElement::getAsString).toList() :
-										null);
-							}
-						} catch (Exception e) {
-							LOG.warn("Failed to parse update info for plugin: {}", plugin.getID(), e);
-						}
-					}
-				}
-				return null;
-			}).filter(Objects::nonNull).toList());
-		}
 	}
 
 	public Collection<PluginLoadFailure> getFailedPlugins() {

@@ -420,22 +420,6 @@ public abstract class MCreator extends MCreatorFrame {
 
 	@Override public void setTitle(String title) {
 		super.setTitle(title);
-
-		if (application != null) {
-			String tabAddition = "";
-
-			if (mcreatorTabs.getCurrentTab() != null) {
-				tabAddition = " - " + mcreatorTabs.getCurrentTab().getText();
-			}
-
-			// Do not externalize this text
-			application.getDiscordClient()
-					.updatePresence("Working on " + workspace.getWorkspaceSettings().getModName() + tabAddition,
-							Launcher.version.getMajorString() + " for " + workspace.getGenerator()
-									.getGeneratorMinecraftVersion(),
-							"type-" + workspace.getGeneratorConfiguration().getGeneratorFlavor().name()
-									.toLowerCase(Locale.ENGLISH));
-		}
 	}
 
 	/**

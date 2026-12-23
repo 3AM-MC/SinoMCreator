@@ -53,11 +53,7 @@ public class StartupNotifications {
 		if (!notificationsHandled) {
 			ThreadUtil.runOnSwingThreadAndWait(() -> {
 				// those show now dialogs initially, only notifications
-				handleUpdatesPlugin(parent);
 				handlePluginLoadFails(parent);
-
-				// dialog if enabled, otherwise last in chain so this notification is on the top
-				handleUpdatesCore(parent);
 
 				// check for defender exclusions
 				handleWindowsDefender(parent);
@@ -101,52 +97,6 @@ public class StartupNotifications {
 					}), new NotificationsRenderer.ActionButton(L10N.t("notification.defender_exclusions.skip"),
 							_ -> PreferencesManager.PREFERENCES.hidden.defenderExclusions.set("skipped"))));
 		}, "WindowsDefenderCheck").start();
-	}
-
-	private static <T extends Window & INotificationConsumer> void handleUpdatesCore(T parent) {
-		UpdateInfo updateInfo = MCreatorApplication.WEB_API.getUpdateInfo();
-		if (MCreatorApplication.isInternet && updateInfo != null) {
-			if (updateInfo.isNewUpdateAvailable()) {
-				if (PreferencesManager.PREFERENCES.notifications.checkAndNotifyForUpdates.get()
-						|| Launcher.version.isSnapshot()) {
-					UpdateNotifyDialog.showUpdateDialogIfUpdateExists(parent, true, false, false);
-				} else {
-					parent.addNotification(UIRES.get("18px.info"),
-							L10N.t("notification.update_available.msg", Launcher.version.major,
-									updateInfo.getLatestMajor()),
-							new NotificationsRenderer.ActionButton(L10N.t("notification.common.more_info"),
-									e -> UpdateNotifyDialog.showUpdateDialogIfUpdateExists(parent, true, false, false)),
-							new NotificationsRenderer.ActionButton(L10N.t("dialog.update_notify.open_download_page"),
-									e -> DesktopUtils.browseSafe(
-											MCreatorApplication.SERVER_DOMAIN + "/download#update")));
-				}
-			} else if (updateInfo.isNewPatchAvailable()) {
-				if (PreferencesManager.PREFERENCES.notifications.checkAndNotifyForPatches.get()
-						|| Launcher.version.isSnapshot()) {
-					UpdateNotifyDialog.showUpdateDialogIfUpdateExists(parent, false, true, false);
-				} else {
-					parent.addNotification(UIRES.get("18px.info"),
-							L10N.t("notification.patch_available.msg", Launcher.version.major, Launcher.version.build,
-									updateInfo.getLatestPatchVersion()),
-							new NotificationsRenderer.ActionButton(L10N.t("notification.common.more_info"),
-									e -> UpdateNotifyDialog.showUpdateDialogIfUpdateExists(parent, false, true, false)),
-							new NotificationsRenderer.ActionButton(L10N.t("dialog.update_notify.open_download_page"),
-									e -> DesktopUtils.browseSafe(
-											MCreatorApplication.SERVER_DOMAIN + "/download#updatebuild")));
-				}
-			}
-		}
-	}
-
-	private static <T extends Window & INotificationConsumer> void handleUpdatesPlugin(T parent) {
-		if (PreferencesManager.PREFERENCES.notifications.checkAndNotifyForPluginUpdates.get()) {
-			Collection<PluginUpdateInfo> pluginUpdateInfos = PluginLoader.INSTANCE.getPluginUpdates();
-			if (!pluginUpdateInfos.isEmpty()) {
-				parent.addNotification(UIRES.get("18px.info"), L10N.t("notification.plugin_updates.msg"),
-						new NotificationsRenderer.ActionButton(L10N.t("notification.common.more_info"),
-								e -> UpdatePluginDialog.showPluginUpdateDialog(parent, false)));
-			}
-		}
 	}
 
 	private static <T extends Window & INotificationConsumer> void handlePluginLoadFails(T parent) {

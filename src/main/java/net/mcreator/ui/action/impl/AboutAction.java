@@ -42,7 +42,8 @@ import java.io.IOException;
 public class AboutAction extends BasicAction {
 
 	public AboutAction(ActionRegistry actionRegistry) {
-		super(actionRegistry, L10N.t("action.about"), evt -> showDialog(actionRegistry.getMCreator()));
+		super(actionRegistry, L10N.t("action.about").replace("MCreator", MCreatorApplication.BRAND_NAME),
+				evt -> showDialog(actionRegistry.getMCreator()));
 	}
 
 	public static void showDialog(Window parent) {
@@ -60,19 +61,21 @@ public class AboutAction extends BasicAction {
 			versionString += " (MSIX)";
 		}
 
-		String latestMajorVersion = MCreatorApplication.isInternet ?
-				MCreatorApplication.WEB_API.getUpdateInfo().getLatestMajor() :
-				L10N.t("common.not_applicable");
+		String latestMajorVersion = L10N.t("common.not_applicable");
 
 		JLabel aboutLabel = L10N.label("dialog.about.message", Launcher.version.major, versionString,
 				latestMajorVersion, GeneratableElement.formatVersion, OS.getSystemBits(), OS.getArchitecture(),
 				OS.getBundledJVMBits());
+		aboutLabel.setText(aboutLabel.getText().replace(">MCreator ", ">" + MCreatorApplication.BRAND_NAME + " ")
+				.replace("<br><br>", "<br><span style='font-size:10px'>3AM·SinoMCreator 是基于 MCreator 的本土化发行版；"
+						+ "原作由 Pylo 与社区维护者开发，遵循 GNU GPL v3 许可。</span><br><br>"));
 
 		JComponent dialogPanel = PanelUtils.westAndCenterElement(
 				PanelUtils.pullElementUp(PanelUtils.centerInPanel(logoPanel)), aboutLabel, 48, 48);
 		dialogPanel.setBorder(BorderFactory.createEmptyBorder(16, 0, 0, 32));
 
-		int n = JOptionPane.showOptionDialog(parent, dialogPanel, L10N.t("dialog.about.title"),
+		int n = JOptionPane.showOptionDialog(parent, dialogPanel,
+				L10N.t("dialog.about.title").replace("MCreator", MCreatorApplication.BRAND_NAME),
 				JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE, null, options, options[0]);
 		if (n == 0) {
 			DesktopUtils.browseSafe(MCreatorApplication.SERVER_DOMAIN + "/");

@@ -80,7 +80,8 @@ public final class MCreatorApplication {
 
 	public static final IWebAPI WEB_API = new MCreatorNetWebAPI();
 	public static final String SERVER_DOMAIN = "https://mcreator.net";
-	public static boolean isInternet = true;
+	public static final String BRAND_NAME = "3AM·SinoMCreator";
+	public static boolean isInternet = false;
 
 	private static boolean applicationStarted = false;
 
@@ -88,8 +89,9 @@ public final class MCreatorApplication {
 
 	private WorkspaceSelector workspaceSelector;
 	private DeviceInfo deviceInfo;
-	private GoogleAnalytics analytics;
-	private DiscordClient discordClient;
+	// Non-null compatibility facades: this distribution performs no analytics or Discord RPC.
+	private final GoogleAnalytics analytics = new GoogleAnalytics(null);
+	private final DiscordClient discordClient = new DiscordClient();
 	private TaskbarIntegration taskbarIntegration;
 	private MCreatorMcpManager mcreatorMcp;
 
@@ -215,17 +217,9 @@ public final class MCreatorApplication {
 			deviceInfo = new DeviceInfo();
 			isInternet = MCreatorApplication.WEB_API.initAPI();
 
-			analytics = new GoogleAnalytics(deviceInfo);
-			analytics.trackPage(AnalyticsConstants.PAGE_LAUNCH);
-
-			discordClient = new DiscordClient();
-
 			mcreatorMcp = new MCreatorMcpManager();
 
-			// Do not externalize this text
-			discordClient.updatePresence("Just opened", "Version " + Launcher.version.getMajorString());
-
-			splashScreen.setProgress(100, "Loading MCreator windows");
+			splashScreen.setProgress(100, "Loading " + BRAND_NAME + " windows");
 
 			try {
 				if (Desktop.getDesktop().isSupported(Desktop.Action.APP_ABOUT))
@@ -330,8 +324,6 @@ public final class MCreatorApplication {
 						mcreator.setVisible(true);
 						mcreator.requestFocusInWindow();
 						mcreator.toFront();
-						analytics.trackPage(AnalyticsConstants.PAGE_WORKSPACE_OPEN,
-								mcreator.getWorkspaceSettings().getCurrentGenerator());
 						openResult.set(mcreator);
 					} else { // already open, just focus it
 						LOG.info("Trying to open already open workspace, bringing it to the front.");
@@ -417,9 +409,6 @@ public final class MCreatorApplication {
 
 		LOG.debug("Performing exit tasks");
 		PreferencesManager.savePreferences(); // store any potential preferences changes
-		analytics.trackPageSync(AnalyticsConstants.PAGE_CLOSE); // track app close in sync mode
-
-		discordClient.close(); // close discord client
 
 		// dispose all windows
 		try {

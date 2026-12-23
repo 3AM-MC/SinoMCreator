@@ -52,8 +52,8 @@ public abstract class MainMenuBar extends JMenuBar {
 		setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.current().getSecondAltBackgroundColor()));
 
 		if (!macOSscreenMenuBar) {
-			JMenu logo = new JMenu("MCreator");
-			logo.setMnemonic('M');
+			JMenu logo = new JMenu(MCreatorApplication.BRAND_NAME);
+			logo.setMnemonic('S');
 			logo.add(mcreator.getActionRegistry().mcreatorWebsite);
 			logo.add(mcreator.getActionRegistry().mcreatorCommunity);
 			SocialButtons socialButtons = new SocialButtons();
@@ -176,9 +176,6 @@ public abstract class MainMenuBar extends JMenuBar {
 		help.addSeparator();
 		help.add(mcreator.getActionRegistry().donate);
 		help.addSeparator();
-		if (!WindowsPackage.isRunningAsMSIX())
-			help.add(mcreator.getActionRegistry().checkForUpdates);
-		help.add(mcreator.getActionRegistry().checkForPluginUpdates);
 		help.add(mcreator.getActionRegistry().aboutMCreator);
 		help.setMnemonic('H');
 		add(help);

@@ -21,12 +21,10 @@ package net.mcreator.ui.dialogs.workspace;
 import net.mcreator.generator.setup.WorkspaceGeneratorSetup;
 import net.mcreator.gradle.GradleResultCode;
 import net.mcreator.ui.MCreator;
-import net.mcreator.ui.MCreatorApplication;
 import net.mcreator.ui.dialogs.ProgressDialog;
 import net.mcreator.ui.dialogs.preferences.PreferencesDialog;
 import net.mcreator.ui.gradle.GradleConsole;
 import net.mcreator.ui.init.L10N;
-import net.mcreator.util.DesktopUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -74,8 +72,7 @@ public class WorkspaceGeneratorSetupDialog {
 		}, "GeneratorSetup");
 		t.start();
 
-		if (showWebsite)
-			DesktopUtils.browseSafe(MCreatorApplication.SERVER_DOMAIN + "/page/what-next");
+		// Upstream "what's next" pages are intentionally not opened automatically in this offline-first distribution.
 
 		dial.setVisible(true);
 	}

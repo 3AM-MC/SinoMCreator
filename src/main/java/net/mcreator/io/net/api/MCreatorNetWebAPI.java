@@ -18,166 +18,50 @@
 
 package net.mcreator.io.net.api;
 
-import com.google.gson.Gson;
-import net.mcreator.io.net.WebIO;
 import net.mcreator.io.net.api.update.UpdateInfo;
 import net.mcreator.ui.MCreatorApplication;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
-import org.xml.sax.InputSource;
 
 import javax.annotation.Nullable;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import java.io.StringReader;
-import java.net.CookieHandler;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
+/**
+ * Compatibility facade for the upstream MCreator website API in 3AM·SinoMCreator.
+ * <p>The upstream repository/update, news and mod-of-the-week feeds are intentionally disabled because this
+ * distribution has no replacement server. Initialization returns immediately, no async work is scheduled, and no
+ * request is constructed or sent.</p>
+ */
 public class MCreatorNetWebAPI implements IWebAPI {
 
 	private static final Logger LOG = LogManager.getLogger("Website API");
 
-	public static final ExecutorService NETWORKING_EXECUTOR = Executors.newSingleThreadExecutor(runnable -> {
-		Thread thread = new Thread(runnable);
-		thread.setName("WebAPI-Executor");
-		thread.setUncaughtExceptionHandler((_, e) -> LOG.error(e));
-		return thread;
-	});
-
-	private UpdateInfo updateInfo;
-
-	private String[] news;
-	private String[] motw;
-
-	private final Set<CompletableFuture<String[]>> newsFutures = new HashSet<>();
-	private final Set<CompletableFuture<String[]>> motwFutures = new HashSet<>();
-
 	@Override public boolean initAPI() {
-		CookieHandler.setDefault(null);
-
-		try {
-			String appData = WebIO.readURLToString(MCreatorApplication.SERVER_DOMAIN + "/repository");
-			if (appData.isEmpty()) {
-				LOG.warn("Failed to fetch repository data from server");
-				return false;
-			}
-			updateInfo = new Gson().fromJson(appData, UpdateInfo.class);
-		} catch (Exception e) {
-			updateInfo = UpdateInfo.empty();
-			LOG.warn("Failed to parse update info", e);
-		}
-
-		NETWORKING_EXECUTOR.submit(() -> {
-			initAPIPrivate();
-			newsFutures.forEach(future -> future.complete(news));
-			motwFutures.forEach(future -> future.complete(motw));
-		});
-
-		return true;
-	}
-
-	private void initAPIPrivate() {
-		String newsXML = WebIO.readURLToString(MCreatorApplication.SERVER_DOMAIN + "/app/news");
-		String motwXML = WebIO.readURLToString(MCreatorApplication.SERVER_DOMAIN + "/app/motw");
-
-		try {
-			DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newDefaultInstance();
-			DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
-			if (!newsXML.isEmpty()) {
-				news = new String[5];
-				InputSource is = new InputSource(new StringReader(newsXML));
-				Document doc = dBuilder.parse(is);
-				doc.getDocumentElement().normalize();
-				NodeList nodes = doc.getElementsByTagName("channel");
-				for (int i = 0; i < nodes.getLength(); i++) {
-					Node node = nodes.item(i);
-					if (node.getNodeType() != Node.ELEMENT_NODE)
-						continue;
-					news[0] = ((Element) node).getElementsByTagName("title").item(1).getChildNodes().item(0)
-							.getNodeValue();
-					news[1] = ((Element) node).getElementsByTagName("link").item(1).getChildNodes().item(0)
-							.getNodeValue();
-					news[2] = ((Element) node).getElementsByTagName("description").item(1).getChildNodes().item(0)
-							.getNodeValue();
-					news[3] = ((Element) node).getElementsByTagName("dc:creator").item(0).getChildNodes().item(0)
-							.getNodeValue();
-					news[4] = ((Element) node).getElementsByTagName("guid").item(0).getChildNodes().item(0)
-							.getNodeValue();
-				}
-			}
-
-			dbFactory = DocumentBuilderFactory.newDefaultInstance();
-			dBuilder = dbFactory.newDocumentBuilder();
-			if (!motwXML.isEmpty()) {
-				motw = new String[5];
-				InputSource is = new InputSource(new StringReader(motwXML));
-				Document doc = dBuilder.parse(is);
-				doc.getDocumentElement().normalize();
-				NodeList nodes = doc.getElementsByTagName("channel");
-				for (int i = 0; i < nodes.getLength(); i++) {
-					Node node = nodes.item(i);
-					if (node.getNodeType() != Node.ELEMENT_NODE)
-						continue;
-					motw[0] = ((Element) node).getElementsByTagName("title").item(1).getChildNodes().item(0)
-							.getNodeValue();
-					motw[1] =
-							MCreatorApplication.SERVER_DOMAIN + "/node/" + ((Element) node).getElementsByTagName("guid")
-									.item(0).getChildNodes().item(0).getNodeValue().split("mcreator\\.net/")[1];
-					motw[2] = ((Element) node).getElementsByTagName("pubDate").item(0).getChildNodes().item(0)
-							.getNodeValue();
-					motw[3] = MCreatorApplication.SERVER_DOMAIN + "/user/" + ((Element) node).getElementsByTagName(
-							"dc:creator").item(0).getChildNodes().item(0).getNodeValue();
-					motw[4] = ((Element) node).getElementsByTagName("description").item(1).getChildNodes().item(0)
-							.getNodeValue().split("src=\"")[1].split("\" width")[0];
-				}
-			}
-		} catch (Exception ex) {
-			LOG.error(ex.getMessage(), ex);
-		}
+		LOG.info("Upstream repository, news and MOTW services are disabled in 3AM·SinoMCreator.");
+		return false;
 	}
 
 	@Override @Nullable public UpdateInfo getUpdateInfo() {
-		return updateInfo;
+		return null;
 	}
 
 	@Override public String getSearchURL(String searchTerm) {
+		// Only generates a URL for an explicit user action; this method never performs a request.
 		return MCreatorApplication.SERVER_DOMAIN + "/search/content?keys=" + searchTerm.replace(' ', '+');
 	}
 
 	@Override public void getWebsiteNews(CompletableFuture<String[]> data) {
-		if (news != null) {
-			NETWORKING_EXECUTOR.submit(() -> data.complete(news));
-		} else {
-			newsFutures.add(data);
-		}
+		if (data != null)
+			data.complete(null);
 	}
 
 	/**
-	 * API request
-	 * <p>
-	 * Returns as promise mod of the week data in String array format, where index
-	 * <ul>
-	 * <li>[0] - mod of the week name</li>
-	 * <li>[1] - mod of the week page URL</li>
-	 * <li>[2] - mod of the week Minecraft version</li>
-	 * <li>[3] - mod of the week author URL</li>
-	 * <li>[4] - mod of the week picture URL</li>
-	 * </ul>
+	 * No mod-of-the-week data is fetched or available in this distribution.
+	 * Completing synchronously prevents callers from waiting on a feed that does not exist locally.
 	 */
 	@Override public void getModOfTheWeekData(CompletableFuture<String[]> data) {
-		if (motw != null) {
-			NETWORKING_EXECUTOR.submit(() -> data.complete(motw));
-		} else {
-			motwFutures.add(data);
-		}
+		if (data != null)
+			data.complete(null);
 	}
 
 }
