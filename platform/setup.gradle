@@ -8,10 +8,15 @@ def jbr_linux_64 = "jbrsdk_jcef-${property('jbr.version')}-linux-x64-${property(
 def jbr_mac_x64 = "jbrsdk_jcef-${property('jbr.version')}-osx-x64-${property('jbr.build')}"
 def jbr_mac_aarch64 = "jbrsdk_jcef-${property('jbr.version')}-osx-aarch64-${property('jbr.build')}"
 
-// Binaries needed on Windows for export (install them using Gradle since Windows does not have a package manager)
-def nsis_url = 'https://altushost-swe.dl.sourceforge.net/project/nsis/NSIS%203/3.12/nsis-3.12.zip'
-def nsis_lockedlist_plugin_url = 'https://nsis.sourceforge.io/mediawiki/images/d/d3/LockedList.zip'
-def mkisofs_url = 'https://master.dl.sourceforge.net/project/mkisofs-md5/mkisofs-md5-v2.01/mkisofs-md5-2.01-Binary.zip'
+// Packaging runtimes/tools are local-only in SinoMCreator. Provide the archives checked below;
+// automatic downloads from upstream hosts are intentionally disabled.
+def localArchive = { String path ->
+    def archive = file(path)
+    if (!archive.isFile()) {
+        throw new GradleException("Packaging input is missing: ${archive}. Automatic downloads from upstream hosts are disabled; provide this local archive.")
+    }
+    return archive
+}
 
 tasks.register('downloadJDKWin64') {
     group = 'setup'
@@ -26,13 +31,8 @@ tasks.register('downloadJDKWin64') {
         if (!file("${jdkDir.path}/bin/java.exe").exists()) {
             mkdir jdkDir
 
-            download.run {
-                src "https://cache-redirector.jetbrains.com/intellij-jbr/${jbr_win_64}.zip"
-                dest 'build/tmp/jbr_win_64'
-                overwrite true
-            }
-            copy { from zipTree('build/tmp/jbr_win_64') into jdkDir }
-            delete 'build/tmp/jbr_win_64'
+            def jbrArchive = localArchive("jdk/${jbr_win_64}.zip")
+            copy { from zipTree(jbrArchive) into jdkDir }
 
             copy { from file("${jdkDir.path}/${jbr_win_64}") into jdkDir }
             delete "${jdkDir.path}/${jbr_win_64}"
@@ -58,13 +58,8 @@ tasks.register('downloadJDKLinux64') {
         if (!file("${jdkDir.path}/bin/java").exists()) {
             mkdir jdkDir
 
-            download.run {
-                src "https://cache-redirector.jetbrains.com/intellij-jbr/${jbr_linux_64}.tar.gz"
-                dest 'build/tmp/jbr_linux_64'
-                overwrite true
-            }
-            copy { from tarTree(resources.gzip('build/tmp/jbr_linux_64')) into jdkDir }
-            delete 'build/tmp/jbr_linux_64'
+            def jbrArchive = localArchive("jdk/${jbr_linux_64}.tar.gz")
+            copy { from tarTree(resources.gzip(jbrArchive)) into jdkDir }
 
             copy { from file("${jdkDir.path}/${jbr_linux_64}") into jdkDir }
             delete "${jdkDir.path}/${jbr_linux_64}"
@@ -90,13 +85,8 @@ tasks.register('downloadJDKMacX64') {
         if (!jdkDir.exists()) {
             mkdir jdkDir
 
-            download.run {
-                src "https://cache-redirector.jetbrains.com/intellij-jbr/${jbr_mac_x64}.tar.gz"
-                dest 'build/tmp/jbr_mac_x64'
-                overwrite true
-            }
-            copy { from tarTree(resources.gzip('build/tmp/jbr_mac_x64')) into jdkDir }
-            delete 'build/tmp/jbr_mac_x64'
+            def jbrArchive = localArchive("jdk/${jbr_mac_x64}.tar.gz")
+            copy { from tarTree(resources.gzip(jbrArchive)) into jdkDir }
 
             copy { from file("${jdkDir.path}/${jbr_mac_x64}") into jdkDir }
             delete "${jdkDir.path}/${jbr_mac_x64}/"
@@ -122,13 +112,8 @@ tasks.register('downloadJDKMacAarch64') {
         if (!jdkDir.exists()) {
             mkdir jdkDir
 
-            download.run {
-                src "https://cache-redirector.jetbrains.com/intellij-jbr/${jbr_mac_aarch64}.tar.gz"
-                dest 'build/tmp/jbr_mac_aarch64'
-                overwrite true
-            }
-            copy { from tarTree(resources.gzip('build/tmp/jbr_mac_aarch64/')) into jdkDir }
-            delete 'build/tmp/jbr_mac_aarch64'
+            def jbrArchive = localArchive("jdk/${jbr_mac_aarch64}.tar.gz")
+            copy { from tarTree(resources.gzip(jbrArchive)) into jdkDir }
 
             copy { from file("${jdkDir.path}/${jbr_mac_aarch64}") into jdkDir }
             delete "${jdkDir.path}/${jbr_mac_aarch64}/"
@@ -147,22 +132,10 @@ tasks.register('downloadNSIS') {
     doLast {
         if (Os.isFamily(Os.FAMILY_WINDOWS)) {
             if (!file('build/tools/nsis/').exists()) {
-                download.run {
-                    src nsis_url
-                    dest 'build/tmp/nsis'
-                    overwrite true
-                }
-                copy { from zipTree(file('build/tmp/nsis')) into file('build/tools/') }
+                copy { from zipTree(localArchive('build/tools/nsis-3.12.zip')) into file('build/tools/') }
                 file('build/tools/nsis-3.12').renameTo(file('build/tools/nsis'))
-                delete 'build/tmp/nsis'
 
-                download.run {
-                    src nsis_lockedlist_plugin_url
-                    dest 'build/tmp/nsis_lockedlist_plugin'
-                    overwrite true
-                }
-                copy { from zipTree(file('build/tmp/nsis_lockedlist_plugin')) into file('build/tools/nsis/') }
-                delete 'build/tmp/nsis_lockedlist_plugin'
+                copy { from zipTree(localArchive('build/tools/LockedList.zip')) into file('build/tools/nsis/') }
             }
         }
     }
@@ -173,17 +146,11 @@ tasks.register('downloadMKISOFS') {
     doLast {
         if (Os.isFamily(Os.FAMILY_WINDOWS)) {
             if (!file('build/tools/mkisofs/').exists()) {
-                download.run {
-                    src mkisofs_url
-                    dest 'build/tmp/mkisofs'
-                    overwrite true
-                }
                 copy {
-                    from zipTree(file('build/tmp/mkisofs'))
+                    from zipTree(localArchive('build/tools/mkisofs-md5-2.01-Binary.zip'))
                     into file('build/tools/')
                 }
                 file('build/tools/Binary').renameTo(file('build/tools/mkisofs'))
-                delete 'build/tmp/mkisofs'
             }
         }
     }
