@@ -76,10 +76,10 @@ public class Launcher {
 		List<String> conflictingLibraries = ClasspathUtils.findConflictingLibraries();
 		if (!conflictingLibraries.isEmpty()) {
 			LOG.error("Found multiple versions of the same libraries: {}", conflictingLibraries);
-			JOptionPane.showMessageDialog(null, "<html><b>MCreator installation is damaged!</b><br><br>"
-							+ "Files of different MCreator versions are mixed in the installation folder.<br>"
-							+ "Uninstall MCreator, delete its installation folder if it still exists, and install it again.",
-					"MCreator installation error", JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog(null, "<html><b>" + MCreatorApplication.BRAND_NAME + " installation is damaged!</b><br><br>"
+							+ "Files of different " + MCreatorApplication.BRAND_NAME + " versions are mixed in the installation folder.<br>"
+							+ "Uninstall " + MCreatorApplication.BRAND_NAME + ", delete its installation folder if it still exists, and install it again.",
+					MCreatorApplication.BRAND_NAME + " installation error", JOptionPane.ERROR_MESSAGE);
 		}
 
 		// after we have libraries loaded, we load preferences
@@ -97,8 +97,8 @@ public class Launcher {
 
 		// check if proper version of MCreator per architecture is used
 		if (OS.getSystemBits() == OS.BIT32) {
-			JOptionPane.showMessageDialog(null, "<html>You are trying to run 64-bit MCreator on 32-bit computer.<br>"
-					+ "MCreator no longer supports 32-bit platforms.", "MCreator error", JOptionPane.WARNING_MESSAGE);
+			JOptionPane.showMessageDialog(null, "<html>You are trying to run 64-bit " + MCreatorApplication.BRAND_NAME + " on 32-bit computer.<br>"
+					+ MCreatorApplication.BRAND_NAME + " no longer supports 32-bit platforms.", MCreatorApplication.BRAND_NAME + " error", JOptionPane.WARNING_MESSAGE);
 			System.exit(-1);
 		}
 
@@ -108,10 +108,10 @@ public class Launcher {
 		WindowsPackage.initIfWindows();
 
 		if (!UserFolderManager.createUserFolderIfNotExists()) {
-			JOptionPane.showMessageDialog(null, "<html><b>MCreator failed to write to user directory!</b><br><br>"
-							+ "Make sure that the user running MCreator has permissions to read and write to the directory<br>"
-							+ "in which MCreator tried to create user specific data storage. The path MCreator could not write to is:<br><br>"
-							+ UserFolderManager.getFileFromUserFolder("/") + "<br>", "MCreator file system error",
+			JOptionPane.showMessageDialog(null, "<html><b>" + MCreatorApplication.BRAND_NAME + " failed to write to user directory!</b><br><br>"
+							+ "Make sure that the user running " + MCreatorApplication.BRAND_NAME + " has permissions to read and write to the directory<br>"
+							+ "in which " + MCreatorApplication.BRAND_NAME + " tried to create user specific data storage. The path " + MCreatorApplication.BRAND_NAME + " could not write to is:<br><br>"
+							+ UserFolderManager.getFileFromUserFolder("/") + "<br>", MCreatorApplication.BRAND_NAME + " file system error",
 					JOptionPane.WARNING_MESSAGE);
 			System.exit(-2);
 		}

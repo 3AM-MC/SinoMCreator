@@ -28,6 +28,7 @@ import net.mcreator.ui.component.util.ComponentUtils;
 import net.mcreator.ui.component.util.PanelUtils;
 import net.mcreator.ui.dialogs.MCreatorDialog;
 import net.mcreator.ui.init.L10N;
+import net.mcreator.ui.MCreatorApplication;
 import net.mcreator.ui.laf.themes.Theme;
 import net.mcreator.util.DesktopUtils;
 
@@ -75,7 +76,7 @@ public class PreferencesDialog extends MCreatorDialog {
 		this.parent = parent;
 
 		setModal(true);
-		setTitle(L10N.t("dialog.preferences.title_mcreator"));
+		setTitle(L10N.t("dialog.preferences.title_mcreator").replace("MCreator", MCreatorApplication.BRAND_NAME));
 
 		sections.setBackground(getBackground());
 		sections.setRootVisible(false);

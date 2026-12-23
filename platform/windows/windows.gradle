@@ -14,20 +14,20 @@ launch4j {
     requiresJdk = true
     requires64Bit = true
 
-    errTitle = 'MCreator'
-    supportUrl = 'https://mcreator.net/support'
+    errTitle = '3AM·SinoMCreator'
+    supportUrl = ''
 
     if (project.snapshot) {
-        fileDescription = "MCreator " + (String) project.mcreatorconf.getProperty('mcreator')
+        fileDescription = "3AM·SinoMCreator " + (String) project.mcreatorconf.getProperty('mcreator')
         textVersion = (String) project.mcreatorconf.getProperty('mcreator')
     } else {
-        fileDescription = "MCreator " + (String) project.mcreatorconf.getProperty('mcreator') + "." + project.builddate
+        fileDescription = "3AM·SinoMCreator " + (String) project.mcreatorconf.getProperty('mcreator') + "." + project.builddate
         textVersion = (String) project.mcreatorconf.getProperty('mcreator') + "." + project.builddate
     }
 
-    productName = "MCreator"
-    companyName = "Pylo"
-    copyright = "Pylo"
+    productName = "3AM·SinoMCreator"
+    companyName = "3AM"
+    copyright = "3AM contributors; based on MCreator by Pylo"
 
     icon = "${projectDir}/src/main/resources/net/mcreator/ui/res/" + (project.snapshot ? "icon_eap.ico" : "icon.ico")
 }
@@ -145,17 +145,21 @@ tasks.register('exportWindows') {
 void signFile(File fileToSign) {
     if (System.getenv('WIN_CERT_KEYSTORE') != null) {
         execCtx.execOps.exec {
-            commandLine 'java', '-jar', file('platform/windows/lib/jsign-7.4.jar'),
+            def signArgs = [
+                    'java', '-jar', file('platform/windows/lib/jsign-7.4.jar'),
                     '--storetype', 'GOOGLECLOUD',
                     '--storepass', System.getenv('WIN_CERT_STOREPASS'),
                     '--keystore', System.getenv('WIN_CERT_KEYSTORE'),
                     '--alias', System.getenv('WIN_CERT_KEYNAME'),
                     '--certfile', 'codesign-chain.pem',
-                    '--tsmode', 'RFC3161',
-                    '--tsaurl', 'http://timestamp.globalsign.com/tsa/r45standard',
-                    '--name', 'MCreator',
-                    '--url', 'https://mcreator.net/',
+                    '--name', '3AM·SinoMCreator',
                     fileToSign
+            ]
+            def customTsa = System.getenv('WIN_CERT_TSA_URL')
+            if (customTsa != null && !customTsa.trim().isEmpty()) {
+                signArgs.addAll(signArgs.size() - 1, ['--tsmode', 'RFC3161', '--tsaurl', customTsa])
+            }
+            commandLine signArgs
         }
     }
 }

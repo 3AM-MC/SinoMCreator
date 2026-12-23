@@ -47,13 +47,9 @@ public class SplashScreen extends JWindow {
 
 		imagePanel.setLayout(null);
 
-		JLabel pylo = new JLabel(UIRES.SVG.getBuiltIn("pylo", 90, 24));
-		pylo.setBounds(shadowPadding + 540 - 15 - 10, shadowPadding + 348 - 15 - 10, 90, 24);
-		imagePanel.add(pylo);
-
 		JLabel label = new JLabel(
-				"<html><p>MCreator is a Minecraft mod making toolkit developed by Pylo. Minecraft is a</p>"
-						+ "<p style='margin-top:-2'>registered trademark of Mojang. MCreator is not an official Minecraft product.</p>"
+				"<html><p>3AM·SinoMCreator is based on MCreator, a Minecraft mod making toolkit developed by Pylo.</p>"
+						+ "<p style='margin-top:-2'>Minecraft is a registered trademark of Mojang. 3AM·SinoMCreator is not an official Minecraft product.</p>"
 						+ "<p style='margin-top:-2'>It is not approved by or associated with Mojang or Microsoft.</p>");
 		label.setFont(splashFont.deriveFont(10f));
 		label.setForeground(Color.white);
