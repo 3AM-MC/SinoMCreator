@@ -1,0 +1,22 @@
+- any:
+  texture: AIR
+- mainhand:
+  texture: IRON_SWORD
+- offhand:
+  texture: SHIELD
+- hand:
+  texture: IRON_SPEAR
+- feet:
+  texture: IRON_BOOTS
+- legs:
+  texture: IRON_LEGGINGS
+- chest:
+  texture: IRON_CHESTPLATE
+- head:
+  texture: IRON_HELMET
+- armor:
+  texture: IRON_ARMOR
+- body:
+  texture: IRON_HORSE_ARMOR
+- saddle:
+  texture: SADDLE

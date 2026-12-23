@@ -1,0 +1,275 @@
+import org.apache.tools.ant.taskdefs.condition.Os
+
+import java.nio.file.Files
+
+// JBR version and build number are defined in gradle.properties
+def jbr_win_64 = "jbrsdk_jcef-${property('jbr.version')}-windows-x64-${property('jbr.build')}"
+def jbr_linux_64 = "jbrsdk_jcef-${property('jbr.version')}-linux-x64-${property('jbr.build')}"
+def jbr_mac_x64 = "jbrsdk_jcef-${property('jbr.version')}-osx-x64-${property('jbr.build')}"
+def jbr_mac_aarch64 = "jbrsdk_jcef-${property('jbr.version')}-osx-aarch64-${property('jbr.build')}"
+
+// Binaries needed on Windows for export (install them using Gradle since Windows does not have a package manager)
+def nsis_url = 'https://altushost-swe.dl.sourceforge.net/project/nsis/NSIS%203/3.12/nsis-3.12.zip'
+def nsis_lockedlist_plugin_url = 'https://nsis.sourceforge.io/mediawiki/images/d/d3/LockedList.zip'
+def mkisofs_url = 'https://master.dl.sourceforge.net/project/mkisofs-md5/mkisofs-md5-v2.01/mkisofs-md5-2.01-Binary.zip'
+
+tasks.register('downloadJDKWin64') {
+    group = 'setup'
+    doLast {
+        def link = file('jdk/jbr_win_64')
+        def jdkDir = file("jdk/${jbr_win_64}")
+
+        if (link.exists() && !resolvesToJdkLink(link, jdkDir)) {
+            removeJdkLink(link)
+        }
+
+        if (!file("${jdkDir.path}/bin/java.exe").exists()) {
+            mkdir jdkDir
+
+            download.run {
+                src "https://cache-redirector.jetbrains.com/intellij-jbr/${jbr_win_64}.zip"
+                dest 'build/tmp/jbr_win_64'
+                overwrite true
+            }
+            copy { from zipTree('build/tmp/jbr_win_64') into jdkDir }
+            delete 'build/tmp/jbr_win_64'
+
+            copy { from file("${jdkDir.path}/${jbr_win_64}") into jdkDir }
+            delete "${jdkDir.path}/${jbr_win_64}"
+
+            // Space saving
+            delete fileTree("${jdkDir.path}/jmods") { exclude 'java.base.jmod' }
+        }
+
+        ensureJdkLink('jbr_win_64', jbr_win_64)
+    }
+}
+
+tasks.register('downloadJDKLinux64') {
+    group = 'setup'
+    doLast {
+        def link = file('jdk/jbr_linux_64')
+        def jdkDir = file("jdk/${jbr_linux_64}")
+
+        if (link.exists() && !resolvesToJdkLink(link, jdkDir)) {
+            removeJdkLink(link)
+        }
+
+        if (!file("${jdkDir.path}/bin/java").exists()) {
+            mkdir jdkDir
+
+            download.run {
+                src "https://cache-redirector.jetbrains.com/intellij-jbr/${jbr_linux_64}.tar.gz"
+                dest 'build/tmp/jbr_linux_64'
+                overwrite true
+            }
+            copy { from tarTree(resources.gzip('build/tmp/jbr_linux_64')) into jdkDir }
+            delete 'build/tmp/jbr_linux_64'
+
+            copy { from file("${jdkDir.path}/${jbr_linux_64}") into jdkDir }
+            delete "${jdkDir.path}/${jbr_linux_64}"
+
+            // Space saving
+            delete fileTree("${jdkDir.path}/jmods") { exclude 'java.base.jmod' }
+        }
+
+        ensureJdkLink('jbr_linux_64', jbr_linux_64)
+    }
+}
+
+tasks.register('downloadJDKMacX64') {
+    group = 'setup'
+    doLast {
+        def link = file('jdk/jbr_mac_x64')
+        def jdkDir = file("jdk/${jbr_mac_x64}")
+
+        if (link.exists() && !resolvesToJdkLink(link, jdkDir)) {
+            removeJdkLink(link)
+        }
+
+        if (!jdkDir.exists()) {
+            mkdir jdkDir
+
+            download.run {
+                src "https://cache-redirector.jetbrains.com/intellij-jbr/${jbr_mac_x64}.tar.gz"
+                dest 'build/tmp/jbr_mac_x64'
+                overwrite true
+            }
+            copy { from tarTree(resources.gzip('build/tmp/jbr_mac_x64')) into jdkDir }
+            delete 'build/tmp/jbr_mac_x64'
+
+            copy { from file("${jdkDir.path}/${jbr_mac_x64}") into jdkDir }
+            delete "${jdkDir.path}/${jbr_mac_x64}/"
+
+            // Space saving
+            delete fileTree("${jdkDir.path}/Contents/Home/jmods") { exclude 'java.base.jmod' }
+        }
+
+        ensureJdkLink('jbr_mac_x64', jbr_mac_x64)
+    }
+}
+
+tasks.register('downloadJDKMacAarch64') {
+    group = 'setup'
+    doLast {
+        def link = file('jdk/jbr_mac_aarch64')
+        def jdkDir = file("jdk/${jbr_mac_aarch64}")
+
+        if (link.exists() && !resolvesToJdkLink(link, jdkDir)) {
+            removeJdkLink(link)
+        }
+
+        if (!jdkDir.exists()) {
+            mkdir jdkDir
+
+            download.run {
+                src "https://cache-redirector.jetbrains.com/intellij-jbr/${jbr_mac_aarch64}.tar.gz"
+                dest 'build/tmp/jbr_mac_aarch64'
+                overwrite true
+            }
+            copy { from tarTree(resources.gzip('build/tmp/jbr_mac_aarch64/')) into jdkDir }
+            delete 'build/tmp/jbr_mac_aarch64'
+
+            copy { from file("${jdkDir.path}/${jbr_mac_aarch64}") into jdkDir }
+            delete "${jdkDir.path}/${jbr_mac_aarch64}/"
+
+            // Space saving
+            delete fileTree("${jdkDir.path}/Contents/Home/jmods") { exclude 'java.base.jmod' }
+        }
+
+        ensureJdkLink('jbr_mac_aarch64', jbr_mac_aarch64)
+    }
+}
+
+// export environment setup task
+tasks.register('downloadNSIS') {
+    group = 'setup'
+    doLast {
+        if (Os.isFamily(Os.FAMILY_WINDOWS)) {
+            if (!file('build/tools/nsis/').exists()) {
+                download.run {
+                    src nsis_url
+                    dest 'build/tmp/nsis'
+                    overwrite true
+                }
+                copy { from zipTree(file('build/tmp/nsis')) into file('build/tools/') }
+                file('build/tools/nsis-3.12').renameTo(file('build/tools/nsis'))
+                delete 'build/tmp/nsis'
+
+                download.run {
+                    src nsis_lockedlist_plugin_url
+                    dest 'build/tmp/nsis_lockedlist_plugin'
+                    overwrite true
+                }
+                copy { from zipTree(file('build/tmp/nsis_lockedlist_plugin')) into file('build/tools/nsis/') }
+                delete 'build/tmp/nsis_lockedlist_plugin'
+            }
+        }
+    }
+}
+
+tasks.register('downloadMKISOFS') {
+    group = 'setup'
+    doLast {
+        if (Os.isFamily(Os.FAMILY_WINDOWS)) {
+            if (!file('build/tools/mkisofs/').exists()) {
+                download.run {
+                    src mkisofs_url
+                    dest 'build/tmp/mkisofs'
+                    overwrite true
+                }
+                copy {
+                    from zipTree(file('build/tmp/mkisofs'))
+                    into file('build/tools/')
+                }
+                file('build/tools/Binary').renameTo(file('build/tools/mkisofs'))
+                delete 'build/tmp/mkisofs'
+            }
+        }
+    }
+}
+
+tasks.register('initialSetup') {
+    group = 'setup'
+
+    if (Os.isFamily(Os.FAMILY_WINDOWS)) {
+        dependsOn downloadJDKWin64
+    } else if (Os.isFamily(Os.FAMILY_MAC)) {
+        dependsOn downloadJDKMacAarch64, downloadJDKMacX64
+    } else if (Os.isFamily(Os.FAMILY_UNIX)) {
+        dependsOn downloadJDKLinux64
+    }
+}
+
+if (idea.project != null) {
+    idea.project.settings.taskTriggers {
+        afterSync initialSetup
+        beforeBuild initialSetup
+    }
+}
+
+static def resolvesToJdkLink(File link, File jdkDir) {
+    if (!link.exists() || !jdkDir.exists()) return false
+
+    try {
+        return link.toPath().toRealPath().normalize() == jdkDir.toPath().toRealPath().normalize()
+    } catch (IOException ignored) {
+        return false
+    }
+}
+
+static def isLinkToDifferentPath(File link) {
+    if (!link.exists()) return false
+
+    try {
+        def path = link.toPath().toAbsolutePath()
+        def expected = path.parent.toRealPath().resolve(path.fileName)
+        return path.toRealPath() != expected
+    } catch (IOException ignored) {
+        return false
+    }
+}
+
+def removeJdkLink(File link) {
+    if (!link.exists()) return
+
+    if (Files.isSymbolicLink(link.toPath()) || isLinkToDifferentPath(link)) {
+        Files.delete(link.toPath())
+    } else {
+        delete link
+    }
+}
+
+def ensureJdkLink(String linkName, String jdkName) {
+    def jdkDir = file("jdk/${jdkName}")
+    def link = file("jdk/${linkName}")
+
+    if (resolvesToJdkLink(link, jdkDir)) {
+        return
+    }
+
+    if (link.exists()) {
+        println("Replacing link ${link} with a link to ${jdkDir}")
+        removeJdkLink(link)
+    }
+
+    if (link.exists()) {
+        throw new GradleException("Failed to replace ${link}. Close applications using it and retry.")
+    }
+
+    mkdir 'jdk'
+
+    if (Os.isFamily(Os.FAMILY_WINDOWS)) {
+        def process = new ProcessBuilder('cmd', '/c', 'mklink', '/J', link.absolutePath, jdkDir.absolutePath)
+                .redirectErrorStream(true)
+                .start()
+        def output = process.inputStream.text.trim()
+        if (process.waitFor() != 0) {
+            throw new GradleException("Failed to create junction ${link}: ${output}")
+        }
+    } else {
+        Files.createSymbolicLink(link.toPath(), jdkDir.toPath().getFileName())
+    }
+
+    println("Created link ${link} -> ${jdkDir}")
+}

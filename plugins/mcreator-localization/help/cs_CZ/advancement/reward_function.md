@@ -1,0 +1,1 @@
+Můžete vybrat funkci, která bude spuštěna při dokončení pokroku s tímto parametrem.

@@ -1,0 +1,1 @@
+Die Menge an Schaden, den die Kreatur Entitäten beim Angriff zufügt.

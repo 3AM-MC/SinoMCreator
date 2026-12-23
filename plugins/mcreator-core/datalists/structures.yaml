@@ -1,0 +1,104 @@
+- pillager_outpost:
+  readable_name: "Pillager Outpost"
+- mineshaft:
+  readable_name: "Mineshaft"
+- mineshaft_mesa:
+  readable_name: "Mineshaft Mesa"
+- mansion:
+  readable_name: "Maision"
+- jungle_pyramid:
+  readable_name: "Jungle Pyramid"
+- desert_pyramid:
+  readable_name: "Desert Pyramid"
+- igloo:
+  readable_name: "Igloo"
+- shipwreck:
+  readable_name: "Shipwreck"
+- shipwreck_beached:
+  readable_name: "Shipwreck Beached"
+- swamp_hut:
+  readable_name: "Swamp Hut"
+- stronghold:
+  readable_name: "Stronghold"
+- monument:
+  readable_name: "Monument"
+- ocean_ruin_cold:
+  readable_name: "Ocean Ruin Cold"
+- ocean_ruin_warm:
+  readable_name: "Ocean Ruin Warm"
+- fortress:
+  readable_name: "Fortress"
+- nether_fossil:
+  readable_name: "Nether Fossil"
+- end_city:
+  readable_name: "End City"
+- buried_treasure:
+  readable_name: "Buried Treasure"
+- bastion_remnant:
+  readable_name: "Bastion Remnant"
+- village_plains:
+  readable_name: "Village Plains"
+- village_desert:
+  readable_name: "Village Desert"
+- village_savanna:
+  readable_name: "Village Savanna"
+- village_snowy:
+  readable_name: "Village Snowy"
+- village_taiga:
+  readable_name: "Village Taiga"
+- ruined_portal:
+  readable_name: "Ruined Portal"
+- ruined_portal_desert:
+  readable_name: "Ruined Portal Desert"
+- ruined_portal_jungle:
+  readable_name: "Ruined Portal Jungle"
+- ruined_portal_swamp:
+  readable_name: "Ruined Portal Swamp"
+- ruined_portal_mountain:
+  readable_name: "Ruined Portal Mountain"
+- ruined_portal_ocean:
+  readable_name: "Ruined Portal Ocean"
+- ruined_portal_nether:
+  readable_name: "Ruined Portal Nether"
+- ancient_city:
+  readable_name: "Ancient City"
+- trail_ruins:
+  readable_name: "Trail Ruins"
+- trial_chambers:
+  readable_name: "Trial Chambers"
+- abandoned_camp_bamboo_jungle:
+  readable_name: "Abandoned Camp Bamboo Jungle"
+- abandoned_camp_birch_forest:
+  readable_name: "Abandoned Camp Birch Forest"
+- abandoned_camp_cherry_grove:
+  readable_name: "Abandoned Camp Cherry Grove"
+- abandoned_camp_dappled_forest:
+  readable_name: "Abandoned Camp Dappled Forest"
+- abandoned_camp_flower_forest:
+  readable_name: "Abandoned Camp Flower Forest"
+- abandoned_camp_forest:
+  readable_name: "Abandoned Camp Forest"
+- abandoned_camp_meadow:
+  readable_name: "Abandoned Camp Meadow"
+- abandoned_camp_old_growth_birch_forest:
+  readable_name: "Abandoned Camp Old Growth Birch Forest"
+- abandoned_camp_old_growth_pine_taiga:
+  readable_name: "Abandoned Camp Old Growth Pine Taiga"
+- abandoned_camp_old_growth_spruce_taiga:
+  readable_name: "Abandoned Camp Old Growth Spruce Taiga"
+- abandoned_camp_pale_garden:
+  readable_name: "Abandoned Camp Pale Garden"
+- abandoned_camp_savanna:
+  readable_name: "Abandoned Camp Savanna"
+- abandoned_camp_snowy_taiga:
+  readable_name: "Abandoned Camp Snowy Taiga"
+- abandoned_camp_sparse_jungle:
+  readable_name: "Abandoned Camp Sparse Jungle"
+- abandoned_camp_swamp:
+  readable_name: "Abandoned Camp Swamp"
+- abandoned_camp_taiga:
+  readable_name: "Abandoned Camp Taiga"
+- abandoned_camp_windswept_forest:
+  readable_name: "Abandoned Camp Windswept Forest"
+- abandoned_camp_wooded_badlands:
+  readable_name: "Abandoned Camp Wooded Badlands"

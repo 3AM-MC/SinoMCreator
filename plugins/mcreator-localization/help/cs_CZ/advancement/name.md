@@ -1,0 +1,1 @@
+Název pokroku. Jestli nemá rodiče (kořenový pokrok), pak bude název kategorie.
