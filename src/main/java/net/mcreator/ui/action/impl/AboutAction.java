@@ -41,6 +41,9 @@ import java.io.IOException;
 
 public class AboutAction extends BasicAction {
 
+	private static final String BRAND_NOTICE = "<span style='font-size:10px'>SinoMCreator 是基于 MCreator 的本土化发行版；"
+			+ "原作由 Pylo 与社区维护者开发，遵循 GNU GPL v3 许可。</span>";
+
 	public AboutAction(ActionRegistry actionRegistry) {
 		super(actionRegistry, L10N.t("action.about").replace("MCreator", MCreatorApplication.BRAND_NAME),
 				evt -> showDialog(actionRegistry.getMCreator()));
@@ -66,9 +69,8 @@ public class AboutAction extends BasicAction {
 		JLabel aboutLabel = L10N.label("dialog.about.message", Launcher.version.major, versionString,
 				latestMajorVersion, GeneratableElement.formatVersion, OS.getSystemBits(), OS.getArchitecture(),
 				OS.getBundledJVMBits());
-		aboutLabel.setText(aboutLabel.getText().replace(">MCreator ", ">" + MCreatorApplication.BRAND_NAME + " ")
-				.replace("<br><br>", "<br><span style='font-size:10px'>SinoMCreator 是基于 MCreator 的本土化发行版；"
-						+ "原作由 Pylo 与社区维护者开发，遵循 GNU GPL v3 许可。</span><br><br>"));
+		String aboutText = aboutLabel.getText().replace(">MCreator ", ">" + MCreatorApplication.BRAND_NAME + " ");
+		aboutLabel.setText(addBrandNotice(aboutText));
 
 		JComponent dialogPanel = PanelUtils.westAndCenterElement(
 				PanelUtils.pullElementUp(PanelUtils.centerInPanel(logoPanel)), aboutLabel, 48, 48);
@@ -93,6 +95,19 @@ public class AboutAction extends BasicAction {
 		} else if (n == 4) {
 			DesktopUtils.browseSafe(MCreatorApplication.SERVER_DOMAIN + "/donate");
 		}
+	}
+
+	/**
+	 * Adds the localization notice once, just above the trailing line-break padding of the
+	 * localized dialog text. The template uses several <br><br> separators, so replacing
+	 * that marker directly would insert the notice after every paragraph.
+	 */
+	static String addBrandNotice(String text) {
+		int paddingStart = text.length();
+		while (paddingStart >= 4 && text.startsWith("<br>", paddingStart - 4)) {
+			paddingStart -= 4;
+		}
+		return text.substring(0, paddingStart) + "<br>" + BRAND_NOTICE + text.substring(paddingStart);
 	}
 
 	public static void showLicenseWindow(Window parent) {
