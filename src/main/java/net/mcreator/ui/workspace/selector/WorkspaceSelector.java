@@ -32,11 +32,8 @@ import net.mcreator.plugin.MCREvent;
 import net.mcreator.plugin.events.WorkspaceSelectorLoadedEvent;
 import net.mcreator.preferences.PreferencesManager;
 import net.mcreator.ui.MCreatorApplication;
-import net.mcreator.ui.SplashScreen;
 import net.mcreator.ui.action.impl.AboutAction;
-import net.mcreator.ui.component.ImagePanel;
 import net.mcreator.ui.component.JEmptyBox;
-import net.mcreator.ui.component.SocialButtons;
 import net.mcreator.ui.component.util.ComponentUtils;
 import net.mcreator.ui.component.util.PanelUtils;
 import net.mcreator.ui.dialogs.file.FileDialogs;
@@ -134,11 +131,8 @@ public final class WorkspaceSelector extends JFrame implements DropTargetListene
 		});
 
 		JPanel logoPanel = new JPanel(new BorderLayout(5, 5));
-		JLabel logo = new JLabel(UIRES.SVG.getBuiltIn("logo_badge", 250, 45));
+		JLabel logo = new JLabel(UIRES.SVG.getBrandLogo(250, 45));
 		logoPanel.add("North", logo);
-
-		SocialButtons socialButtons = new SocialButtons();
-		logoPanel.add("Center", PanelUtils.centerInPanel(socialButtons));
 
 		logoPanel.setBorder(BorderFactory.createEmptyBorder(30, 0, 0, 0));
 
@@ -285,8 +279,6 @@ public final class WorkspaceSelector extends JFrame implements DropTargetListene
 		recentPanel.add("recents", layered);
 		recentPanel.add("norecentsloaded", PanelUtils.totalCenterInPanel(norecentsloaded));
 		recentPanel.add("norecents", PanelUtils.totalCenterInPanel(norecents));
-
-		initWebsitePanel();
 
 		add("West", recentPanel);
 
@@ -539,24 +531,6 @@ public final class WorkspaceSelector extends JFrame implements DropTargetListene
 		workspaceButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
 		workspaceButton.setBorder(BorderFactory.createEmptyBorder(1, 1, 1, 1));
 		subactions.add(workspaceButton);
-	}
-
-	private void initWebsitePanel() {
-		JPanel soim;
-		if (!Launcher.version.isSnapshot()) {
-			soim = new ImagePanel(SplashScreen.getSplashImage(true));
-			((ImagePanel) soim).setFitToWidth(true);
-			((ImagePanel) soim).setOffsetY(-320);
-		} else {
-			soim = new JPanel();
-			soim.setBackground(Theme.current().getSecondAltBackgroundColor());
-		}
-
-		soim.setLayout(new BorderLayout());
-		soim.setPreferredSize(new Dimension(10, 60));
-		soim.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.current().getAltBackgroundColor()));
-
-		add("South", soim);
 	}
 
 	@Nonnull public RecentWorkspaces getRecentWorkspaces() {

@@ -34,6 +34,7 @@ public class MCreatorVersionNumber {
 
 	public final String full;
 	public final String major;
+	public final String revision;
 	public String build;
 
 	public boolean snapshot;
@@ -44,6 +45,17 @@ public class MCreatorVersionNumber {
 
 	public MCreatorVersionNumber(Properties properties) {
 		major = properties.getProperty("mcreator");
+
+		String revisionProperty = properties.getProperty("revision");
+		if (revisionProperty != null) {
+			revisionProperty = revisionProperty.trim();
+			if (!revisionProperty.matches("[0-9]+")) {
+				throw new IllegalArgumentException("Invalid SinoMCreator revision in mcreator.conf: " + revisionProperty);
+			}
+			revision = revisionProperty;
+		} else {
+			revision = null;
+		}
 
 		build = buildVersion;
 
@@ -68,7 +80,7 @@ public class MCreatorVersionNumber {
 		} catch (Exception ignored) {
 		}
 
-		this.full = this.major + "." + this.build;
+		this.full = this.major + "." + (this.revision != null ? this.revision : this.build);
 
 		this.buildlong = Long.parseLong(this.build);
 		this.majorlong = majorStringToLong(this.major);
@@ -84,7 +96,7 @@ public class MCreatorVersionNumber {
 	}
 
 	public String getMajorString() {
-		return major + (snapshot ? " EAP (" + build + ")" : "");
+		return major + (revision != null ? "." + revision : "") + (snapshot ? " EAP (" + build + ")" : "");
 	}
 
 	public String getFullString() {

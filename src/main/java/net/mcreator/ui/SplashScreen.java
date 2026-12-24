@@ -49,28 +49,28 @@ public class SplashScreen extends JWindow {
 		imagePanel.setLayout(null);
 
 		JLabel label = new JLabel(
-				"<html><p>3AM·SinoMCreator is based on MCreator, a Minecraft mod making toolkit developed by Pylo.</p>"
-						+ "<p style='margin-top:-2'>Minecraft is a registered trademark of Mojang. 3AM·SinoMCreator is not an official Minecraft product.</p>"
-						+ "<p style='margin-top:-2'>It is not approved by or associated with Mojang or Microsoft.</p>");
+				"<html><p>SinoMCreator 基于 Pylo 开发的 Minecraft 模组制作工具集 MCreator。</p>"
+						+ "<p style='margin-top:-2'>Minecraft 是 Mojang 的注册商标。SinoMCreator 并非 Minecraft 官方产品，</p>"
+						+ "<p style='margin-top:-2'>也未获 Mojang 或 Microsoft 认可或与其存在关联。</p>");
 		label.setFont(splashFont.deriveFont(10f));
 		label.setForeground(Color.white);
-		label.setBounds(labelX, shadowPadding + 314, 545, 50);
+		label.setBounds(labelX, shadowPadding + 310, 568, 58);
 		imagePanel.add(label);
 
-		// Stacked 3AM. / SINOMCREATOR lockup supplied by the project owner.
-		JLabel logo = new JLabel(UIRES.SVG.getBuiltIn("logo", 208, 136));
-		logo.setBounds(labelX, shadowPadding + 30, 208, 136);
+		// Small "3AM." eyebrow above the dominant SINOMCREATOR wordmark (320x80 viewBox).
+		JLabel logo = new JLabel(UIRES.SVG.getBuiltIn("logo", 320, 80));
+		logo.setBounds(labelX, shadowPadding + 56, 320, 80);
 		imagePanel.add(logo);
 
 		JLabel version = new JLabel(
-				"VERSION " + (Launcher.version != null ? Launcher.version.getMajorString() : "1234.5"));
+				"版本 " + (Launcher.version != null ? Launcher.version.getMajorString() : "1234.5"));
 		version.setFont(splashFont.deriveFont(18f));
 		version.setForeground(Color.white);
 		version.setBounds(labelX, shadowPadding + 171, 400, 34);
 		imagePanel.add(version);
 
 		if (Launcher.version != null && Launcher.version.isSnapshot()) {
-			JLabel snapshot = new JLabel("Snapshot - not for production use!");
+			JLabel snapshot = new JLabel("快照版——请勿用于正式发布！");
 			snapshot.setFont(splashFont.deriveFont(14f));
 			snapshot.setForeground(new Color(255, 92, 82));
 			snapshot.setBounds(labelX, shadowPadding + 202, 400, 22);

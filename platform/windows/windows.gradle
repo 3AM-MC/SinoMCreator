@@ -14,18 +14,18 @@ launch4j {
     requiresJdk = true
     requires64Bit = true
 
-    errTitle = '3AM·SinoMCreator'
+    errTitle = 'SinoMCreator'
     supportUrl = ''
 
     if (project.snapshot) {
-        fileDescription = "3AM·SinoMCreator " + (String) project.mcreatorconf.getProperty('mcreator')
+        fileDescription = "SinoMCreator " + (String) project.mcreatorconf.getProperty('mcreator')
         textVersion = (String) project.mcreatorconf.getProperty('mcreator')
     } else {
-        fileDescription = "3AM·SinoMCreator " + (String) project.mcreatorconf.getProperty('mcreator') + "." + project.builddate
+        fileDescription = "SinoMCreator " + (String) project.mcreatorconf.getProperty('mcreator') + "." + project.builddate
         textVersion = (String) project.mcreatorconf.getProperty('mcreator') + "." + project.builddate
     }
 
-    productName = "3AM·SinoMCreator"
+    productName = "SinoMCreator"
     companyName = "3AM"
     copyright = "3AM contributors; based on MCreator by Pylo"
 
@@ -61,9 +61,9 @@ tasks.register('exportWindowsZip', Zip.class) {
     dependsOn exportWin64
 
     from 'build/export/win64/'
-    into 'MCreator' + (String) project.mcreatorconf.getProperty('mcreator').replace(".", "").replace(" ", "")
+    into 'SinoMCreator' + (String) project.mcreatorconf.getProperty('mcreator').replace(".", "").replace(" ", "")
     destinationDirectory = file('build/export/')
-    archiveFileName = 'MCreator ' + (String) project.mcreatorconf.getProperty('mcreator') + ' Windows 64bit.zip'
+    archiveFileName = 'SinoMCreator ' + (String) project.mcreatorconf.getProperty('mcreator') + ' Windows 64bit.zip'
 }
 
 tasks.register('buildInstallerWin64', Exec.class) {
@@ -90,7 +90,7 @@ tasks.register('buildInstallerWin64', Exec.class) {
 
     doLast {
         delete 'build/export/install64.nsi'
-        signFile(file('build/export/MCreator ' + (String) project.mcreatorconf.getProperty('mcreator') + ' Windows 64bit.exe'))
+        signFile(file('build/export/SinoMCreator ' + (String) project.mcreatorconf.getProperty('mcreator') + ' Windows 64bit.exe'))
     }
 }
 
@@ -105,7 +105,7 @@ tasks.register('buildMsixWin64') {
             fullVersion = (String) project.mcreatorconf.getProperty('mcreator') + "." + project.builddate
         }
 
-        def outFile = file('build/export/MCreator ' + (String) project.mcreatorconf.getProperty('mcreator') + ' Windows 64bit.msix')
+        def outFile = file('build/export/SinoMCreator ' + (String) project.mcreatorconf.getProperty('mcreator') + ' Windows 64bit.msix')
 
         copy { from 'build/export/win64' into workingDir }
         copy { from 'platform/windows/msix' into new File(workingDir, 'Assets') }
@@ -152,7 +152,7 @@ void signFile(File fileToSign) {
                     '--keystore', System.getenv('WIN_CERT_KEYSTORE'),
                     '--alias', System.getenv('WIN_CERT_KEYNAME'),
                     '--certfile', 'codesign-chain.pem',
-                    '--name', '3AM·SinoMCreator',
+                    '--name', 'SinoMCreator',
                     fileToSign
             ]
             def customTsa = System.getenv('WIN_CERT_TSA_URL')

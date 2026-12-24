@@ -21,6 +21,7 @@ package net.mcreator.ui.init;
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 import net.mcreator.plugin.PluginLoader;
 import net.mcreator.preferences.PreferencesManager;
+import net.mcreator.ui.laf.themes.Theme;
 
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
@@ -129,6 +130,19 @@ public class UIRES {
 						.getResource("net/mcreator/ui/res/" + identifier.replace('.', '/') + ".svg");
 				return new FlatSVGIcon(url).derive(width, height);
 			});
+		}
+
+		/**
+		 * Horizontal brand lockup on a transparent background. The ink variant is chosen
+		 * from the current theme's background so the wordmark stays readable on light
+		 * surfaces without painting a plaque behind it.
+		 */
+		public static ImageIcon getBrandLogo(int width, int height) {
+			Theme theme = Theme.current();
+			Color background = theme != null ? theme.getBackgroundColor() : null;
+			boolean lightSurface = background != null && (0.2126 * background.getRed() + 0.7152 * background.getGreen()
+					+ 0.0722 * background.getBlue()) >= 140;
+			return getBuiltIn(lightSurface ? "logo_badge_light" : "logo_badge_dark", width, height);
 		}
 
 		private static String computeKey(String identifier, int width, int height, @Nullable Color color) {

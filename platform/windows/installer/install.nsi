@@ -15,26 +15,26 @@ SetCompressor "bzip2" ; to improve installer open performance and its size
 
 !searchreplace MCREATOR_VERSION_SHORT ${MCREATOR_VERSION} "." ""
 
-Name "MCreator ${MCREATOR_VERSION}"
-BrandingText "MCreator ${MCREATOR_VERSION}.${BUILD} - Developed by Pylo"
+Name "SinoMCreator ${MCREATOR_VERSION}"
+BrandingText "SinoMCreator ${MCREATOR_VERSION}.${BUILD} - based on MCreator by Pylo"
 
-!define MUI_PRODUCT "MCreator"
+!define MUI_PRODUCT "SinoMCreator"
 !define MUI_ICON "..\..\platform\windows\installer\installer.ico"
 !define MUI_UNICON "..\..\platform\windows\installer\uninstaller.ico"
 
 RequestExecutionLevel admin
 
-VIAddVersionKey ProductName      "MCreator ${MCREATOR_VERSION} Installer"
-VIAddVersionKey Comments         "Installer for MCreator ${MCREATOR_VERSION}"
-VIAddVersionKey CompanyName      "Pylo"
+VIAddVersionKey ProductName      "SinoMCreator ${MCREATOR_VERSION} Installer"
+VIAddVersionKey Comments         "Installer for SinoMCreator ${MCREATOR_VERSION}"
+VIAddVersionKey CompanyName      "3AM contributors"
 VIAddVersionKey FileVersion      "${MCREATOR_VERSION}.${BUILD}"
-VIAddVersionKey LegalCopyright   "Copyright %year% (C) Pylo"
-VIAddVersionKey FileDescription  "Installer for MCreator ${MCREATOR_VERSION}.${BUILD}"
+VIAddVersionKey LegalCopyright   "Copyright %year% 3AM contributors; based on MCreator by Pylo"
+VIAddVersionKey FileDescription  "Installer for SinoMCreator ${MCREATOR_VERSION}.${BUILD}"
 VIProductVersion                 "${MCREATOR_VERSION}.${BUILD}.0"
 
-OutFile "MCreator ${MCREATOR_VERSION} Windows ${BITS}bit.exe"
+OutFile "SinoMCreator ${MCREATOR_VERSION} Windows ${BITS}bit.exe"
 
-InstallDir "$PROGRAMFILES${BITS}\Pylo\MCreator"
+InstallDir "$PROGRAMFILES${BITS}\3AM\SinoMCreator"
 !define INSTALLSIZE 306000
 
 !define MUI_HEADERIMAGE
@@ -45,11 +45,8 @@ InstallDir "$PROGRAMFILES${BITS}\Pylo\MCreator"
 !define MUI_LICENSEPAGE_TEXT_TOP "Read the license agreement below."
 
 !define MUI_FINISHPAGE_RUN
-!define MUI_FINISHPAGE_RUN_TEXT "Start MCreator after finish"
+!define MUI_FINISHPAGE_RUN_TEXT "Start SinoMCreator after finish"
 !define MUI_FINISHPAGE_RUN_FUNCTION LaunchAsUser
-
-!define MUI_FINISHPAGE_LINK "Donate and support MCreator project"
-!define MUI_FINISHPAGE_LINK_LOCATION "http://mcreator.net/donate"
 
 !define MUI_ABORTWARNING
 
@@ -73,7 +70,7 @@ Function .onInit
 ReadRegStr $0 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "UninstallString"
 
 ${If} $0 != ""
-${AndIf} ${Cmd} `MessageBox MB_YESNO|MB_ICONQUESTION "Installer has detected a previous version of MCreator installed. \
+${AndIf} ${Cmd} `MessageBox MB_YESNO|MB_ICONQUESTION "Installer has detected a previous version of SinoMCreator installed. \
                  If you intend to install the new version in the same folder as the \
                  old version, you NEED to uninstall the old version first. \
                  Do you want to uninstall previous version?" /SD IDYES IDYES`
@@ -81,13 +78,13 @@ ${AndIf} ${Cmd} `MessageBox MB_YESNO|MB_ICONQUESTION "Installer has detected a p
 ${EndIf}
 FunctionEnd
 
-Section "MCreator ${MCREATOR_VERSION}" Installation
+Section "SinoMCreator ${MCREATOR_VERSION}" Installation
   SectionIn RO
 
   ;Do not install over an existing installation so files of different versions do not get mixed
   ${If} ${FileExists} "$INSTDIR\mcreator.exe"
   ${OrIf} ${FileExists} "$INSTDIR\lib\*.jar"
-    MessageBox MB_OK|MB_ICONSTOP "MCreator is already installed in this folder. Make sure MCreator is not running, \
+    MessageBox MB_OK|MB_ICONSTOP "SinoMCreator is already installed in this folder. Make sure SinoMCreator is not running, \
                uninstall it or delete this folder, then run this installer again." /SD IDOK
     Abort
   ${EndIf}
@@ -98,31 +95,28 @@ Section "MCreator ${MCREATOR_VERSION}" Installation
   File /r "win${BITS}\*"
 
   ;create desktop shortcut
-  CreateShortCut "$DESKTOP\MCreator.lnk" "$INSTDIR\mcreator.exe"
+  CreateShortCut "$DESKTOP\SinoMCreator.lnk" "$INSTDIR\mcreator.exe"
 
   ;create start menu entry
-  CreateDirectory "$SMPROGRAMS\Pylo"
-  CreateShortCut "$SMPROGRAMS\Pylo\MCreator.lnk" "$INSTDIR\mcreator.exe"
+  CreateDirectory "$SMPROGRAMS\SinoMCreator"
+  CreateShortCut "$SMPROGRAMS\SinoMCreator\SinoMCreator.lnk" "$INSTDIR\mcreator.exe"
 
   ;write uninstall information to the registry
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "DisplayName" "MCreator ${MCREATOR_VERSION}"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "Publisher" "Pylo"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "DisplayName" "SinoMCreator ${MCREATOR_VERSION}"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "Publisher" "3AM contributors"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "DisplayVersion" "${MCREATOR_VERSION}.${BUILD}"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "URLInfoAbout" "https://mcreator.net/"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "HelpLink" "https://mcreator.net/wiki"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "URLUpdateInfo" "https://mcreator.net/download"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "UninstallString" "$INSTDIR\uninstall.exe"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "DisplayIcon" "$INSTDIR\mcreator.exe"
   WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "EstimatedSize" ${INSTALLSIZE}
-  WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}}" "NoModify" 1
+  WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "NoModify" 1
   WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "NoRepair" 1
 
   ;add .mcreator file association
   WriteRegStr HKCR ".mcreator" "" "MCreatorWorkspaceFile"
-  WriteRegStr HKCR "MCreatorWorkspaceFile" "" "MCreator workspace file"
+  WriteRegStr HKCR "MCreatorWorkspaceFile" "" "SinoMCreator workspace file"
   WriteRegStr HKCR "MCreatorWorkspaceFile\shell" "" "open"
   WriteRegStr HKCR "MCreatorWorkspaceFile\DefaultIcon" "" "$INSTDIR\mcreator.exe,0"
-  WriteRegStr HKCR "MCreatorWorkspaceFile\shell\edit" "" "Edit this MCreator workspace"
+  WriteRegStr HKCR "MCreatorWorkspaceFile\shell\edit" "" "Edit this SinoMCreator workspace"
   WriteRegStr HKCR "MCreatorWorkspaceFile\shell\edit\command" "" "$\"$INSTDIR\mcreator.exe$\" $\"%1$\""
   WriteRegStr HKCR "MCreatorWorkspaceFile\shell\open\command" "" "$\"$INSTDIR\mcreator.exe$\" $\"%1$\""
 
@@ -147,13 +141,13 @@ Function un.ModifyUnConfirmLeave
 FunctionEnd
 
 Section "Uninstall"
-  ;Delete Folders of MCreator
+  ;Delete Folders of SinoMCreator
   RMDir /r "$INSTDIR\jdk\*.*"
   RMDir /r "$INSTDIR\lib\*.*"
   RMDir /r "$INSTDIR\license\*.*"
   RMDir /r "$INSTDIR\plugins\*.*"
 
-  ;Delete Files of MCreator
+  ;Delete Files of SinoMCreator
   Delete "$INSTDIR\mcreator.exe"
   Delete "$INSTDIR\mcreator.bat"
   Delete "$INSTDIR\LICENSE.txt"
@@ -165,11 +159,11 @@ Section "Uninstall"
   RMDir "$INSTDIR"
 
   ;Remove shortcut
-  Delete "$DESKTOP\MCreator.lnk"
+  Delete "$DESKTOP\SinoMCreator.lnk"
 
   ;Remove start menu entry
-  Delete "$SMPROGRAMS\Pylo\MCreator.lnk"
-  RMDir "$SMPROGRAMS\Pylo"
+  Delete "$SMPROGRAMS\SinoMCreator\SinoMCreator.lnk"
+  RMDir "$SMPROGRAMS\SinoMCreator"
 
   ;Delete user data if preserve option was not selected
   ${If} $keepUserDataState <> 1

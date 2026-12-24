@@ -80,7 +80,7 @@ public final class MCreatorApplication {
 
 	public static final IWebAPI WEB_API = new MCreatorNetWebAPI();
 	public static final String SERVER_DOMAIN = "https://mcreator.net";
-	public static final String BRAND_NAME = "3AM·SinoMCreator";
+	public static final String BRAND_NAME = "SinoMCreator";
 	public static boolean isInternet = false;
 
 	private static boolean applicationStarted = false;
@@ -122,7 +122,7 @@ public final class MCreatorApplication {
 		final SplashScreen splashScreen = new SplashScreen();
 
 		new Thread(() -> {
-			splashScreen.setProgress(5, "Loading plugins");
+			splashScreen.setProgress(5, "正在加载插件");
 
 			PluginLoader.initInstance();
 
@@ -131,12 +131,12 @@ public final class MCreatorApplication {
 			// As plugins are now loaded, preferences from Java plugins can now be loaded
 			PreferencesManager.initNonCore();
 
-			splashScreen.setProgress(10, "Loading UI Themes");
+			splashScreen.setProgress(10, "正在加载界面主题");
 
 			// We load UI theme now as theme plugins are loaded at this point
 			ThemeManager.loadThemes();
 
-			splashScreen.setProgress(15, "Loading UI core");
+			splashScreen.setProgress(15, "正在加载界面核心");
 
 			UIRES.preloadImages();
 
@@ -145,7 +145,7 @@ public final class MCreatorApplication {
 
 			taskbarIntegration = new TaskbarIntegration();
 
-			splashScreen.setProgress(25, "Loading interface components");
+			splashScreen.setProgress(25, "正在加载界面组件");
 
 			// preload CEF into RAM so it loads faster when needed
 			WebView.preload();
@@ -156,19 +156,19 @@ public final class MCreatorApplication {
 			// load translations after plugins are loaded
 			L10N.initTranslations();
 
-			splashScreen.setProgress(35, "Loading plugin data");
+			splashScreen.setProgress(35, "正在加载插件数据");
 
 			// load datalists and icons for them after plugins are loaded
 			BlockItemIcons.init();
 			DataListLoader.preloadCache();
 
-			splashScreen.setProgress(45, "Building plugin cache");
+			splashScreen.setProgress(45, "正在构建插件缓存");
 
 			// load templates for image makers
 			ImageMakerTexturesCache.init();
 			ArmorMakerTexturesCache.init();
 
-			splashScreen.setProgress(55, "Loading plugin data");
+			splashScreen.setProgress(55, "正在加载插件数据");
 
 			// load apis defined by plugins after plugins are loaded
 			ModAPIManager.initAPIs();
@@ -180,7 +180,7 @@ public final class MCreatorApplication {
 			BlocklyJavaScriptsLoader.init();
 			BlocklyToolboxesLoader.init();
 
-			splashScreen.setProgress(60, "Processing plugin data");
+			splashScreen.setProgress(60, "正在处理插件数据");
 
 			// load blockly blocks after plugins are loaded
 			BlocklyLoader.init();
@@ -191,7 +191,7 @@ public final class MCreatorApplication {
 			// register mod element types
 			ModElementTypeLoader.loadModElements();
 
-			splashScreen.setProgress(70, "Loading generators");
+			splashScreen.setProgress(70, "正在加载生成器");
 
 			MCREvent.event(new PreGeneratorsLoadingEvent(this));
 
@@ -201,7 +201,7 @@ public final class MCreatorApplication {
 			int i = 0;
 			for (String generator : fileNames) {
 				splashScreen.setProgress(70 + i * ((90 - 70) / fileNames.size()),
-						"Loading generators: " + generator.split("/")[0]);
+						"正在加载生成器：" + generator.split("/")[0]);
 				LOG.info("Loading generator: {}", generator);
 				generator = generator.replace("/generator.yaml", "");
 				try {
@@ -212,14 +212,14 @@ public final class MCreatorApplication {
 				i++;
 			}
 
-			splashScreen.setProgress(93, "Initiating user session");
+			splashScreen.setProgress(93, "正在初始化用户会话");
 
 			deviceInfo = new DeviceInfo();
 			isInternet = MCreatorApplication.WEB_API.initAPI();
 
 			mcreatorMcp = new MCreatorMcpManager();
 
-			splashScreen.setProgress(100, "Loading " + BRAND_NAME + " windows");
+			splashScreen.setProgress(100, "正在加载 " + BRAND_NAME + " 窗口");
 
 			try {
 				if (Desktop.getDesktop().isSupported(Desktop.Action.APP_ABOUT))

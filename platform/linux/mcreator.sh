@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # ---------------------------------------------------------------------
-# MCreator Launcher for Unix Like systems with Launcher creation
+# SinoMCreator Launcher for Unix Like systems with Launcher creation
 # ---------------------------------------------------------------------
 #
 
@@ -15,7 +15,7 @@ cat > mcreator.desktop <<EOL
 Exec=/bin/bash -c 'cd "${pwd}" && ./mcreator.sh'
 Type=Application
 Terminal=false
-Name=MCreator
+Name=SinoMCreator
 Icon=${pwd}/icon.png
 EOL
 

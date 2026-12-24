@@ -53,7 +53,7 @@ public class AboutAction extends BasicAction {
 
 		JPanel logoPanel = new JPanel(new BorderLayout(24, 24));
 		logoPanel.add("North", new JLabel(AppIcon.getAppIcon(128, 128)));
-		logoPanel.add("Center", new JLabel(UIRES.SVG.getBuiltIn("logo_badge", 250, 45)));
+		logoPanel.add("Center", new JLabel(UIRES.SVG.getBrandLogo(250, 45)));
 		logoPanel.setBorder(BorderFactory.createEmptyBorder(0, 24, 0, 0));
 
 		String versionString = Launcher.version.getFullString();
@@ -67,7 +67,7 @@ public class AboutAction extends BasicAction {
 				latestMajorVersion, GeneratableElement.formatVersion, OS.getSystemBits(), OS.getArchitecture(),
 				OS.getBundledJVMBits());
 		aboutLabel.setText(aboutLabel.getText().replace(">MCreator ", ">" + MCreatorApplication.BRAND_NAME + " ")
-				.replace("<br><br>", "<br><span style='font-size:10px'>3AM·SinoMCreator 是基于 MCreator 的本土化发行版；"
+				.replace("<br><br>", "<br><span style='font-size:10px'>SinoMCreator 是基于 MCreator 的本土化发行版；"
 						+ "原作由 Pylo 与社区维护者开发，遵循 GNU GPL v3 许可。</span><br><br>"));
 
 		JComponent dialogPanel = PanelUtils.westAndCenterElement(

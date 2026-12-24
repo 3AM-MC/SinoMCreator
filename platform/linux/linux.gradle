@@ -36,7 +36,7 @@ tasks.register('tarLinux64', Tar.class) {
         }
     }
 
-    into('MCreator' + (String) project.mcreatorconf.getProperty('mcreator').replace(".", "").replace(" ", "")) {
+    into('SinoMCreator' + (String) project.mcreatorconf.getProperty('mcreator').replace(".", "").replace(" ", "")) {
         from('build/export/linux64/') {
             exclude "mcreator.sh", "jdk/bin*", "jdk/lib/jspawnhelper", "jdk/lib/jexec", "jdk/lib/jcef_helper", "jdk/lib/cef_server"
         }
@@ -50,7 +50,7 @@ tasks.register('tarLinux64', Tar.class) {
 
     destinationDirectory = file('build/export/')
     compression = Compression.GZIP
-    archiveFileName = 'MCreator ' + (String) project.mcreatorconf.getProperty('mcreator') + ' Linux 64bit.tar.gz'
+    archiveFileName = 'SinoMCreator ' + (String) project.mcreatorconf.getProperty('mcreator') + ' Linux 64bit.tar.gz'
 }
 
 tasks.register('exportLinux') {

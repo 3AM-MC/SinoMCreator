@@ -8,7 +8,9 @@
         <string>en</string>
 
         <key>CFBundleName</key>
-        <string>MCreator</string>
+        <string>SinoMCreator</string>
+        <key>CFBundleDisplayName</key>
+        <string>SinoMCreator</string>
         <key>CFBundleIdentifier</key>
         <string>net.mcreator</string>
 
@@ -44,7 +46,7 @@
                 <key>CFBundleTypeIconFile</key>
                 <string>mcreator.icns</string>
                 <key>CFBundleTypeName</key>
-                <string>MCreator workspace file</string>
+                <string>SinoMCreator workspace file</string>
                 <key>CFBundleTypeRole</key>
                 <string>Editor</string>
                 <key>LSHandlerRank</key>
