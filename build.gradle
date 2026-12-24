@@ -24,11 +24,16 @@ project.ext.builddate = project.hasProperty('builddate') ? project.getProperty('
 project.ext.snapshot = project.hasProperty('snapshot') ? Boolean.parseBoolean((String) project.getProperty('snapshot')) : false
 
 compileJava.options.encoding = 'UTF-8'
-tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    // The Chromium UI sources import org.cef, which lives in the JDK's jcef module.
+    options.compilerArgs += ['--add-modules', 'jcef']
+}
 
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
+        vendor = JvmVendorSpec.JETBRAINS
     }
 }
 

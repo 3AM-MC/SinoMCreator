@@ -15,13 +15,21 @@
 
 ## 构建源码
 
-准备 JDK 25。宿主含 Chromium 界面组件，编译需使用带 `jcef` 模块的 JBR 25 或将 JCEF 加入模块路径。Gradle Wrapper 会按项目配置获取 Gradle 9.9.3。
+准备 JDK 25。宿主含 Chromium 界面组件，`build.gradle` 固定使用带 `jcef` 模块的 JBR 25 工具链并以 `--add-modules jcef` 编译；本地需在 `gradle.properties` 所列的 `jdk/` 目录准备对应平台的 JBR 25。Gradle Wrapper 会按项目配置获取 Gradle 9.9.3。
 
 ```powershell
 .\gradlew.bat --no-daemon compileJava
 ```
 
 Linux / macOS 使用 `./gradlew --no-daemon compileJava`。不同开发机的 JDK/JBR 路径通过环境变量或 Gradle 工具链参数提供，不要把本机路径提交到仓库。
+
+导出 Windows 发行归档（需在 `jdk/jbr_win_64` 准备好 JBR 25 运行时）：
+
+```powershell
+.\gradlew.bat exportWindowsZip
+```
+
+产物位于 `build/export/SinoMCreator <版本> Windows 64bit.zip`。
 
 ## 验证范围
 
