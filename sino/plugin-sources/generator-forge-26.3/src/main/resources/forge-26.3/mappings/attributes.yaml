@@ -1,3 +1,0 @@
-SWIM_SPEED:
-  - ForgeMod.SWIM_SPEED.getHolder().get()
-  - "forge:swim_speed"

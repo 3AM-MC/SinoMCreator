@@ -1,10 +1,5 @@
 {
   "id": "mcreator_fluent",
-  "supportedversions": [
-    2026001,
-    2026002,
-    2026003
-  ],
   "weight": 0,
   "info": {
     "name": "MCreator Fluent",

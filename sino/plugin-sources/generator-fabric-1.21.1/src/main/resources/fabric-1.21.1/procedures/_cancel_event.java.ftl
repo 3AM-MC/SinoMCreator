@@ -1,1 +1,0 @@
-${JavaModName}Triggers.eventResult = false;

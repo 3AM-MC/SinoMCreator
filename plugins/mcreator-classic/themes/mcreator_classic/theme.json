@@ -1,0 +1,30 @@
+{
+  "name": "MCreator Classic",
+  "description": "Recreates the classic MCreator 1.8.1 dark gray workspace, classic toolbars, and lime green accents.",
+  "credits": "Special thanks to Lin Ling for her sweet help on this project.",
+  "flatLafTheme": "FlatDarkLaf",
+  "disableMCreatorOverrides": false,
+  "flatLafOverrides": {
+    "Component.arc": "0",
+    "Button.arc": "0",
+    "CheckBox.arc": "0",
+    "ProgressBar.arc": "0",
+    "Component.accentColor": "#93c54b",
+    "Component.focusColor": "#93c54b",
+    "MenuBar.background": "#323232",
+    "MenuBar.foreground": "#f3f3f3",
+    "MenuBar.selectionBackground": "#93c54b",
+    "MenuBar.selectionForeground": "#1e1e1e",
+    "ToolBar.background": "#323232",
+    "ToolBar.foreground": "#f3f3f3",
+    "ToolBar.separatorColor": "#505050"
+  },
+  "colorScheme": {
+    "backgroundColor": "0x323232",
+    "altBackgroundColor": "0x505050",
+    "secondAltBackgroundColor": "0x1e1e1e",
+    "foregroundColor": "0xf3f3f3",
+    "altForegroundColor": "0xc2c2c2",
+    "interfaceAccentColor": "0x93c54b"
+  }
+}

@@ -1,2 +1,0 @@
-/* Fabric 1.21.1 limitation: custom entity data uses the NeoForge persistent data API. See MIGRATION-REPORT.md. */
-false

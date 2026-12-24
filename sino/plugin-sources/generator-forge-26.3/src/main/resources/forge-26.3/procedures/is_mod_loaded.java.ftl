@@ -1,1 +1,0 @@
-net.minecraftforge.fml.ModList.isLoaded(${input$modid})

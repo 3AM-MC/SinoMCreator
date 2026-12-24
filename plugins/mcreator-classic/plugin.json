@@ -1,0 +1,12 @@
+{
+  "id": "mcreator_classic",
+  "weight": 0,
+  "info": {
+    "name": "MCreator Classic",
+    "version": "2026.0-0.1.6.227-beta",
+    "description": "Recreates the classic MCreator 1.8.1 interface for modern MCreator.",
+    "author": "LitQA, LinLing",
+    "credits": "Special thanks to Lin Ling for her sweet help on this project.",
+    "license": "CC BY-NC 4.0"
+  }
+}

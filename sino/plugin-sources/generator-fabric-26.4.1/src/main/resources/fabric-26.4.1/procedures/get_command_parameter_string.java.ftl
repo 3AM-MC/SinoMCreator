@@ -1,1 +1,0 @@
-(StringArgument.getString(arguments, "${field$param}"))

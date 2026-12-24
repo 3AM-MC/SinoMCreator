@@ -1,2 +1,0 @@
-/*@int*/(${input$entity} instanceof LivingEntity _livEnt && _livEnt.hasEffect(${JavaModName}.effectHolder(${generator.map(field$potion, "effects")})) ?
-    _livEnt.getEffect(${JavaModName}.effectHolder(${generator.map(field$potion, "effects")})).getDuration() : 0)

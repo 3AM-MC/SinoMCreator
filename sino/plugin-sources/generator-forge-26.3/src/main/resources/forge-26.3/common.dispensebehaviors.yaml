@@ -1,3 +1,0 @@
-global_templates:
-  - template: elementinits/dispensebehaviors.java.ftl
-    name: "@SRCROOT/@BASEPACKAGEPATH/init/@JavaModNameDispenseBehaviors.java"

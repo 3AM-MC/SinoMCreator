@@ -1,1 +1,0 @@
-(BooleanArgument.getBool(arguments, "${field$param}"))

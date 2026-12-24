@@ -44,6 +44,7 @@ public class SplashScreen extends JWindow {
 		SplashScreenPanel imagePanel = new SplashScreenPanel(getSplashImage(false), CORNER_RADIUS, SHADOW_RADIUS,
 				EXTEND_BORDER, (Launcher.version != null && Launcher.version.isSnapshot()), new Color(50, 50, 50));
 		int shadowPadding = imagePanel.getBorderExtension();
+		int labelX = shadowPadding + 40;
 
 		imagePanel.setLayout(null);
 
@@ -53,25 +54,26 @@ public class SplashScreen extends JWindow {
 						+ "<p style='margin-top:-2'>It is not approved by or associated with Mojang or Microsoft.</p>");
 		label.setFont(splashFont.deriveFont(10f));
 		label.setForeground(Color.white);
-		label.setBounds(shadowPadding + 30 + 10 - 4, shadowPadding + 330 - 10 - 10, 500, 45);
+		label.setBounds(labelX, shadowPadding + 314, 545, 50);
 		imagePanel.add(label);
 
-		JLabel logo = new JLabel(UIRES.SVG.getBuiltIn("logo", 350, 63));
-		logo.setBounds(shadowPadding + 24 + 8 - 4, shadowPadding + 70, 350, 63);
+		// Stacked 3AM. / SINOMCREATOR lockup supplied by the project owner.
+		JLabel logo = new JLabel(UIRES.SVG.getBuiltIn("logo", 208, 136));
+		logo.setBounds(labelX, shadowPadding + 30, 208, 136);
 		imagePanel.add(logo);
 
 		JLabel version = new JLabel(
 				"VERSION " + (Launcher.version != null ? Launcher.version.getMajorString() : "1234.5"));
 		version.setFont(splashFont.deriveFont(18f));
 		version.setForeground(Color.white);
-		version.setBounds(shadowPadding + 30 + 10 - 4, shadowPadding + 129, 500, 45);
+		version.setBounds(labelX, shadowPadding + 171, 400, 34);
 		imagePanel.add(version);
 
 		if (Launcher.version != null && Launcher.version.isSnapshot()) {
 			JLabel snapshot = new JLabel("Snapshot - not for production use!");
 			snapshot.setFont(splashFont.deriveFont(14f));
 			snapshot.setForeground(new Color(255, 92, 82));
-			snapshot.setBounds(shadowPadding + 30 + 10 - 4, shadowPadding + 165, 500, 45);
+			snapshot.setBounds(labelX, shadowPadding + 202, 400, 22);
 			imagePanel.add(snapshot);
 		}
 
@@ -79,12 +81,12 @@ public class SplashScreen extends JWindow {
 		initloadprogress.setForeground(Color.white);
 		initloadprogress.setMaximalValue(100);
 		initloadprogress.init();
-		initloadprogress.setBounds(shadowPadding + 30 + 10 - 4, shadowPadding + 283 - 10, 568, 3);
+		initloadprogress.setBounds(labelX, shadowPadding + 286, 568, 3);
 		imagePanel.add(initloadprogress);
 
 		loadstate.setFont(splashFont.deriveFont(12f));
 		loadstate.setForeground(Color.white);
-		loadstate.setBounds(shadowPadding + 30 + 10 - 4, shadowPadding + 283 - 39 - 10, 500, 45);
+		loadstate.setBounds(labelX, shadowPadding + 232, 500, 26);
 		imagePanel.add(loadstate);
 
 		add(imagePanel);

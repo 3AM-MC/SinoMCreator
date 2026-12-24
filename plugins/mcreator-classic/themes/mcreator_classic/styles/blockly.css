@@ -1,0 +1,213 @@
+body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    fill: #323232;
+}
+
+#toolbox {
+    display: none;
+}
+
+#area {
+    width: 100vw;
+    height: 100vh;
+    background: transparent;
+}
+
+#blockly {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+}
+
+.blocklySvg {
+    background-color: transparent !important;
+}
+
+.blocklyMainBackground {
+    fill: rgba(85, 85, 85, 0.66) !important;
+    stroke-width: 0;
+}
+
+.blocklyTreeLabel,
+.blocklyText {
+    font-family: "Roboto Light", sans-serif;
+}
+
+.blocklyTreeLabel {
+    font-size: 13px;
+}
+
+.blocklyToolboxDiv,
+.blocklyToolbox {
+    background-color: #323232 !important;
+    color: #ffffff !important;
+}
+
+.blocklyToolboxCategoryContainer {
+    outline: none;
+}
+
+.blocklyTreeRow {
+    color: #ffffff !important;
+}
+
+.blocklyTreeRow:not(.blocklyTreeSelected):hover {
+    background-color: #e4e4e4 !important;
+    color: #323232 !important;
+}
+
+.blocklyTreeRow:not(.blocklyTreeSelected):hover .blocklyTreeLabel {
+    color: #323232 !important;
+}
+
+.blocklyTreeSelected {
+    background-color: #93c54b !important;
+    color: #ffffff !important;
+}
+
+.blocklyTreeSeparator {
+    border-bottom: solid #505050 1px;
+}
+
+.blocklyFlyoutBackground {
+    fill-opacity: 0;
+}
+
+.blocklyFlyout {
+    background-color: #323232c2;
+}
+
+.whlab > .blocklyFlyoutLabelText {
+    fill: #ffffff !important;
+    font-family: "Roboto Light", sans-serif;
+    font-size: 14px;
+}
+
+.blocklyScrollbarVertical .blocklyScrollbarHandle {
+    fill: #323232;
+    rx: 0;
+    ry: 0;
+    width: 7px;
+}
+
+.blocklyScrollbarVertical:hover .blocklyScrollbarHandle {
+    fill: #3e3d3d;
+}
+
+.blocklyScrollbarHorizontal .blocklyScrollbarHandle {
+    fill: #323232;
+    rx: 0;
+    ry: 0;
+    height: 7px;
+}
+
+.blocklyScrollbarHorizontal:hover .blocklyScrollbarHandle {
+    fill: #3e3d3d;
+}
+
+.blocklySelected > .blocklyPath {
+    stroke: #ffffff !important;
+    stroke-width: 2px !important;
+}
+
+.blocklyDropDownDiv {
+    background: #323232 !important;
+    border-color: #505050 !important;
+}
+
+.blocklyDropDownDiv .goog-menuitem-content,
+.blocklyDropDownDiv .blocklyMenuItem-content,
+.blocklyDropDownDiv .blocklyMenuItemContent {
+    color: #ffffff !important;
+}
+
+.blocklyDropDownDiv .goog-menuitem-highlight,
+.blocklyDropDownDiv .blocklyMenuItemSelected {
+    background-color: #e4e4e4 !important;
+}
+
+.blocklyDropDownDiv .goog-menuitem-highlight .goog-menuitem-content,
+.blocklyDropDownDiv .blocklyMenuItemSelected .blocklyMenuItemContent {
+    color: #323232 !important;
+}
+
+.blocklyTooltipDiv {
+    background-color: #323232;
+    border-color: #505050;
+    color: #ffffff;
+}
+
+.blocklyToast {
+    background-color: #323232;
+    border-color: #505050;
+    color: #ffffff;
+}
+
+.blocklyToast .blocklyToastCloseButton {
+    color: #ffffff;
+}
+
+.blocklyWidgetDiv .goog-menu,
+.blocklyWidgetDiv .blocklyMenu {
+    background: #323232 !important;
+    border-color: #505050 !important;
+}
+
+.blocklyWidgetDiv .goog-menuitem-content,
+.blocklyWidgetDiv .blocklyMenuItem-content,
+.blocklyWidgetDiv .blocklyMenuItemContent {
+    color: #ffffff;
+}
+
+.blocklyWidgetDiv .goog-menuitem-highlight,
+.blocklyWidgetDiv .goog-menuitem-active,
+.blocklyWidgetDiv .blocklyMenuItemSelected {
+    background-color: #e4e4e4 !important;
+}
+
+.blocklyWidgetDiv .goog-menuitem-highlight .goog-menuitem-content,
+.blocklyWidgetDiv .goog-menuitem-active .goog-menuitem-content,
+.blocklyWidgetDiv .blocklyMenuItemSelected .blocklyMenuItemContent {
+    color: #323232 !important;
+}
+
+.blocklyWidgetDiv .goog-menuitem-disabled .goog-menuitem-content,
+.blocklyWidgetDiv .blocklyMenuItemDisabled .blocklyMenuItemContent {
+    color: #8a8a8a !important;
+}
+
+.blocklyCommentTextarea,
+.blocklyHtmlTextAreaInput {
+    background: #323232;
+    color: #e0e2e4;
+}
+
+.blocklyMutatorBackground {
+    fill: #323232;
+    stroke-width: 0;
+}
+
+.blocklyMultilineHint {
+    background-color: #323232;
+    color: #e0e2e4;
+    border-top-color: #505050;
+}
+
+.blocklyMultilineHintKey {
+    background-color: #505050;
+    border-color: #747e82;
+    color: #ffffff;
+}
+
+.thrasos-renderer .blocklyPath {
+    stroke: #505050;
+}
+
+.injectionDiv {
+    --blockly-active-node-color: #ffffff !important;
+}

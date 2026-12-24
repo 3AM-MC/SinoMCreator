@@ -1,4 +1,0 @@
-// Plugin repositories are cleared and replaced with fixed China-only mirrors.
-apply from: new File(settingsDir, 'gradle/network-profile-settings.gradle')
-
-rootProject.name = 'generator-fabric-1.21.1'

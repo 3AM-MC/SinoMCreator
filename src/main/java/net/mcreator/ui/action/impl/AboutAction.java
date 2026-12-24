@@ -53,7 +53,7 @@ public class AboutAction extends BasicAction {
 
 		JPanel logoPanel = new JPanel(new BorderLayout(24, 24));
 		logoPanel.add("North", new JLabel(AppIcon.getAppIcon(128, 128)));
-		logoPanel.add("Center", new JLabel(UIRES.SVG.getBuiltIn("logo", 250, (int) (250 * (63 / 350.0)))));
+		logoPanel.add("Center", new JLabel(UIRES.SVG.getBuiltIn("logo_badge", 250, 45)));
 		logoPanel.setBorder(BorderFactory.createEmptyBorder(0, 24, 0, 0));
 
 		String versionString = Launcher.version.getFullString();
