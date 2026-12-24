@@ -204,10 +204,24 @@ javadoc {
     ]
 }
 
+def flatlafNativesDir = layout.buildDirectory.dir('flatlaf-natives')
+def flatlafNativesConfig = Os.isFamily(Os.FAMILY_WINDOWS) ? configurations.win64 :
+        Os.isFamily(Os.FAMILY_MAC) ?
+        (System.getProperty("os.arch").contains("aarch64") ? configurations.macAarch64 : configurations.macX64) :
+        configurations.linux64
+
+tasks.register('prepareFlatlafNatives', Sync.class) {
+    // The no-natives jar loads FlatLaf's native library from beside the jar. With a
+    // custom Gradle user home, FlatLaf does not look in the sibling dependency cache.
+    from flatlafNativesConfig
+    into flatlafNativesDir
+}
+
 tasks.register('runMCreator', JavaExec.class) {
-    dependsOn jar
+    dependsOn jar, prepareFlatlafNatives
 
     jvmArgs '--add-opens', 'java.base/java.lang=ALL-UNNAMED', '--enable-native-access', 'ALL-UNNAMED,jcef'
+    systemProperty 'flatlaf.nativeLibraryPath', flatlafNativesDir.get().asFile.absolutePath
 
     classpath += sourceSets.main.runtimeClasspath
 
