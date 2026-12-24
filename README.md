@@ -1,3 +1,6 @@
+<img width="1312" alt="banner" src="https://github.com/user-attachments/assets/7c8d0e92-47d9-4945-8be7-f3ecf0ff4484" />
+
+
 # SinoMCreator
 
 面向中文开发者的 MCreator 2026.3 本土化分支。保留 MCreator 的模组、数据包、资源包与附加包制作能力，重点调整构建来源、默认界面、内置生成器和分发依赖。
