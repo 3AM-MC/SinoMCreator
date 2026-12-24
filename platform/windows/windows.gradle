@@ -57,13 +57,21 @@ tasks.register('exportWin64', Copy.class) {
     }
 }
 
+// Release ZIPs carry the full version shown in the application: mcreator + revision (e.g. 2026.3.59984).
+// Snapshot builds keep their EAP version tag.
+def fullZipVersion = (String) project.mcreatorconf.getProperty('mcreator')
+if (!project.snapshot) {
+    def revision = project.mcreatorconf.getProperty('revision')
+    fullZipVersion += '.' + (revision != null && !revision.trim().isEmpty() ? revision.trim() : project.builddate)
+}
+
 tasks.register('exportWindowsZip', Zip.class) {
     dependsOn exportWin64
 
     from 'build/export/win64/'
-    into 'SinoMCreator' + (String) project.mcreatorconf.getProperty('mcreator').replace(".", "").replace(" ", "")
+    into 'SinoMCreator' + fullZipVersion.replace(".", "").replace(" ", "")
     destinationDirectory = file('build/export/')
-    archiveFileName = 'SinoMCreator ' + (String) project.mcreatorconf.getProperty('mcreator') + ' Windows 64bit.zip'
+    archiveFileName = 'SinoMCreator ' + fullZipVersion + ' Windows 64bit.zip'
 }
 
 tasks.register('buildInstallerWin64', Exec.class) {
