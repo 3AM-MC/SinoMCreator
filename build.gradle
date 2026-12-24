@@ -24,17 +24,33 @@ project.ext.builddate = project.hasProperty('builddate') ? project.getProperty('
 project.ext.snapshot = project.hasProperty('snapshot') ? Boolean.parseBoolean((String) project.getProperty('snapshot')) : false
 
 compileJava.options.encoding = 'UTF-8'
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
-    // The Chromium UI sources import org.cef, which lives in the JDK's jcef module.
-    options.compilerArgs += ['--add-modules', 'jcef']
+
+// Use the bundled JetBrains Runtime explicitly. Relying on Gradle's toolchain
+// auto-detection breaks when a machine-wide GRADLE_USER_HOME/gradle.properties
+// defines org.gradle.java.installations.paths, since user-level properties
+// override the project-level list in gradle.properties.
+def bundledJbrHome = Os.isFamily(Os.FAMILY_WINDOWS) ? file('jdk/jbr_win_64') :
+        Os.isFamily(Os.FAMILY_MAC) ?
+        (System.getProperty('os.arch').contains('aarch64') ? file('jdk/jbr_mac_aarch64/Contents/Home') : file('jdk/jbr_mac_x64/Contents/Home')) :
+        file('jdk/jbr_linux_64')
+def bundledJbrExecutable = { String name ->
+    new File(bundledJbrHome, 'bin/' + (Os.isFamily(Os.FAMILY_WINDOWS) ? name + '.exe' : name)).absolutePath
 }
+def bundledJavac = bundledJbrExecutable('javac')
+def bundledJava = bundledJbrExecutable('java')
+def bundledJavadoc = bundledJbrExecutable('javadoc')
 
 java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
-        vendor = JvmVendorSpec.JETBRAINS
-    }
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.fork = true
+    options.forkOptions.executable = bundledJavac
+    // The Chromium UI sources import org.cef, which lives in the JDK's jcef module.
+    options.compilerArgs += ['--add-modules', 'jcef']
 }
 
 idea {
@@ -172,6 +188,7 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    executable = bundledJava
 
     jvmArgs '--add-opens', 'java.base/java.lang=ALL-UNNAMED', '--enable-native-access', 'ALL-UNNAMED,jcef'
 
@@ -198,6 +215,7 @@ test {
 }
 
 javadoc {
+    executable = bundledJavadoc
     source = sourceSets.main.allJava
     classpath = configurations.runtimeClasspath
 
@@ -225,6 +243,7 @@ tasks.register('prepareFlatlafNatives', Sync.class) {
 tasks.register('runMCreator', JavaExec.class) {
     dependsOn jar, prepareFlatlafNatives
 
+    executable = bundledJava
     jvmArgs '--add-opens', 'java.base/java.lang=ALL-UNNAMED', '--enable-native-access', 'ALL-UNNAMED,jcef'
     systemProperty 'flatlaf.nativeLibraryPath', flatlafNativesDir.get().asFile.absolutePath
 
