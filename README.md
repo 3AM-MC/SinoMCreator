@@ -18,7 +18,7 @@
 
 ## 构建源码
 
-准备 JDK 25。宿主含 Chromium 界面组件，编译需使用带 `jcef` 模块的 JBR 25 或将 JCEF 加入模块路径。Gradle Wrapper 会按项目配置获取 Gradle 9.9.3。
+准备 JDK 。宿主含 Chromium 界面组件，编译需使用带 `jcef` 模块的 JBR 或将 JCEF 加入模块路径。Gradle Wrapper 会按项目配置获取 Gradle。
 
 ```powershell
 .\gradlew.bat --no-daemon compileJava
