@@ -169,7 +169,7 @@ dependencies {
 
     implementation "com.github.weisj:jsvg:2.2.0"
 
-    def flatlafVersion = "3.7.2"
+    def flatlafVersion = "3.8"
     implementation platform("com.formdev:flatlaf-bom:$flatlafVersion")
     implementation "com.formdev:flatlaf::no-natives"
     implementation("com.formdev:flatlaf-extras") {
