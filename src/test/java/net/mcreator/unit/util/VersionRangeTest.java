@@ -150,13 +150,13 @@ public class VersionRangeTest {
 	@Test public void invalidVersionArgumentsAreRejected() {
 		VersionRange range = VersionRange.parse("[2026.4,)");
 		assertFalse(range.contains(null));
-		assertThrows(IllegalArgumentException.class, () -> range.contains("2026.4 EAP"));
+		assertThrows(IllegalArgumentException.class, () -> range.contains("2026.4..EAP"));
 		assertThrows(IllegalArgumentException.class, () -> range.contains("2026..4"));
 		assertThrows(IllegalArgumentException.class, () -> range.contains(""));
 	}
 
 	@Test public void qualifierOrderFollowsMinecraftLoaderRules() {
-		// dev < snapshot < alpha < beta < pre < rc < numeric
+		// dev < snapshot < alpha < beta < pre < rc < numeric < any other token
 		assertLess("27.1-dev.1", "27.1-snapshot.1");
 		assertLess("27.1-snapshot.1", "27.1-alpha.1");
 		assertLess("27.1-alpha.1", "27.1-beta.1");
@@ -213,11 +213,46 @@ public class VersionRangeTest {
 		assertEquivalent("27.1-SNAPSHOT.3", "27.1-snapshot.3");
 		assertEquivalent("27.1-Beta.2", "27.1-beta.2");
 		assertLess("27.1-Snapshot.2", "27.1-ALPHA.1");
-		// unrecognised qualifiers still sort below numeric tokens; alphabetically among themselves
+		// every numeric token sorts above rc and below any other character combination
 		assertLess("27.1-rc.99", "27.1-eap.1");
 		assertLess("27.1-eap.9", "27.1-ga.1");
-		assertLess("27.1-ga.1", "27.1.0");
+		assertLess("27.1-ga.1", "27.1-hotfix.1");
+		assertLess("27.1-rc.99", "27.1.0");
+		assertLess("27.1-0.999", "27.1-eap.1");
+		assertLess("27.1-rc.999999", "27.1-eap.0");
 		assertEquivalent("27.1-EAP.1", "27.1-eap.1");
+		assertEquivalent("27.1-HotFix.01", "27.1-hotfix.1");
+	}
+
+	@Test public void arbitraryCharacterCombinationsAreSupported() {
+		// tokens may be any non-empty character combination other than the separators '.' and '-'
+		assertLess("27.2.3", "27.2.3-hotfix.3");
+		assertLess("27.2.3.1", "27.2.3-hotfix.3");
+		assertLess("27.2.3-hotfix.2", "27.2.3-hotfix.3");
+		assertLess("27.2.3-hotfix.3", "27.2.3-hotfix.10");
+		assertEquivalent("27.2.3-hotfix.3", "27.2.3-hotfix.3.0");
+		assertLess("27.2.3-hotfix.3", "27.2.3-hotfix.3-final");
+		assertLess("27.2.3-hotfix.3-final", "27.2.3-hotfix.3-final.1");
+		assertLess("27.2.3-ga.1", "27.2.3-hotfix.3"); // alphabetical among other tokens: ga < hotfix
+
+		// underscores and arbitrary words, e.g. 27.i_love_linling.3-forever.666
+		assertLess("27.9.9", "27.i_love_linling.3-forever.666");
+		assertLess("27.2.3-hotfix.3", "27.i_love_linling.3-forever.666"); // 2 < i_love_linling at the second token
+		assertLess("27.i_love_linling.3-forever.665.zzz", "27.i_love_linling.3-forever.666");
+		assertLess("27.i_love_linling.3-forever.666", "27.i_love_linling.3-forever.667");
+		assertLess("27.i_love_linling.3-forever.666", "27.i_love_linling.3-forever.666.hotfix");
+		assertEquivalent("27.I_LOVE_LINLING.3-FOREVER.666", "27.i_love_linling.3-forever.666");
+		assertTrue(VersionRange.parse("[27.i_love_linling.3-forever.666]").contains("27-i_love_linling-3-forever-666"));
+
+		// symbols and mixed alphanumerics are ordinary token characters
+		assertLess("27.1.0", "27.1.0-snapshot_3");
+		assertEquivalent("27.1-0+build.5", "27.1-0+BUILD.05");
+		assertLess("27.1-0+build.5", "27.1-0+build.6");
+		assertTrue(VersionRange.parse("[27.1.0-rc.1,27.2)").contains("27.1.0-hotfix_2"));
+
+		// other tokens sort above the numeric zero that fills missing positions
+		assertFalse(VersionRange.parse("[27,28)").contains("28-hotfix.1"));
+		assertTrue(VersionRange.parse("[27,28)").contains("28-rc.1"));
 	}
 
 	@Test public void numericRangeIsPlainIntervalComparison() {
@@ -340,8 +375,8 @@ public class VersionRangeTest {
 	}
 
 	@Test public void malformedVersionsAreRejected() {
-		String[] invalidExpressions = { "[27.1.0-]", "[27.1.0-snapshot..3]", "[27.1.0-snapshot_3]",
-				"[27.1.0+build]", "[27.1.0-+3]", "[-snapshot.3,27.1)", "[27.1.0-snapshot.3.4,27.1-snapshot.3)",
+		String[] invalidExpressions = { "[27.1.0-]", "[27.1.0-snapshot..3]",
+				"[-snapshot.3,27.1)", "[27.1.0-snapshot.3.4,27.1-snapshot.3)",
 				"[27.1.0--snapshot,27.2)", "[27.1.0-.snapshot,27.2)", "[.27.1,27.2)", "[27.1.,27.2)",
 				"[27.1-rc.1,27.1-rc.1)" };
 		for (String expression : invalidExpressions) {
@@ -349,9 +384,9 @@ public class VersionRangeTest {
 					"Expected rejection of: " + expression);
 		}
 		VersionRange range = VersionRange.parse("[27,28)");
-		String[] invalidVersions = { "27.1.0-", "27.1.0-snapshot..3", "27.1.0-snapshot_3", "27.1.0+build",
+		String[] invalidVersions = { "27.1.0-", "27.1.0-snapshot..3",
 				"27.1.0--snapshot", "27.1.0-.snapshot", ".27.1", "27.1.", "-27.1", "27.1-rc.1-",
-				"27.1 snapshot" };
+				".", "-", "--" };
 		for (String version : invalidVersions) {
 			assertThrows(IllegalArgumentException.class, () -> range.contains(version),
 					"Expected rejection of: " + version);

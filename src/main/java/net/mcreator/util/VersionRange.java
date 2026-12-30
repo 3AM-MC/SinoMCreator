@@ -35,14 +35,18 @@ import java.util.Locale;
  * Multiple ranges can be joined with a top-level comma to form a union, e.g. <code>[27.0,27.1),[27.2,)</code>.</p>
  * <p>Versions are compared like the version identifiers used by Minecraft / Modrinth loaders:
  * both <code>.</code> and <code>-</code> are token separators with the same meaning, and tokens are compared
- * from left to right. Numeric tokens are compared by numeric value (leading zeros are not significant), so
- * <code>27.1-snapshot.10 &gt; 27.1-snapshot.9</code>. Any token that is not a number is a qualifier and sorts
- * below every numeric token, in this order:
- * <code>dev &lt; snapshot &lt; alpha &lt; beta &lt; pre &lt; rc &lt; number</code>.
+ * from left to right. A token is any non-empty run of characters other than the two separators; empty tokens
+ * (leading/trailing separators or <code>27..1</code>) are rejected. Numeric tokens (all ASCII digits) are
+ * compared by numeric value (leading zeros are not significant), so
+ * <code>27.1-snapshot.10 &gt; 27.1-snapshot.9</code>. Tokens are ordered by category:
+ * <code>dev &lt; snapshot &lt; alpha &lt; beta &lt; pre &lt; rc &lt; number &lt; any other token</code>.
  * So <code>27.1-snapshot.1 &lt; 27.1-snapshot.2 &lt; 27.1.0</code> and
  * <code>27.1-dev.1 &lt; 27.1-snapshot.1 &lt; 27.1-alpha.1 &lt; 27.1-beta.1 &lt; 27.1-pre.1 &lt; 27.1-rc.1 &lt; 27.1.0</code>.
- * Qualifier names are case-insensitive. Other alphanumeric qualifiers sort after <code>rc</code> (still below
- * numeric tokens), alphabetically among themselves.</p>
+ * Every numeric token, including zero, sorts below any token that is not one of the predefined qualifiers:
+ * <code>27.1.0 &lt; 27.1.0-fix</code> and <code>27.2.3.1 &lt; 27.2.3-hotfix.3</code>.
+ * Tokens other than the predefined qualifiers are lower-cased and may be arbitrary character combinations
+ * (for example <code>hotfix</code>, <code>i_love_linling</code>, <code>forever</code> or <code>+build</code>);
+ * they compare alphabetically among themselves.</p>
  * <p>When one side runs out of tokens, the missing tokens are treated as numeric zero, just like a missing
  * component of a version: <code>27.1</code> equals <code>27.1.0</code>, and <code>27.1-snapshot</code> equals
  * <code>27.1-snapshot.0</code> and is below <code>27.1-snapshot.1</code>.</p>
@@ -53,8 +57,8 @@ import java.util.Locale;
  */
 public final class VersionRange {
 
-	private static final BigInteger NUMERIC_RANK = BigInteger.valueOf(7);
-	private static final BigInteger UNKNOWN_QUALIFIER_RANK = BigInteger.valueOf(6);
+	private static final BigInteger NUMERIC_RANK = BigInteger.valueOf(6);
+	private static final BigInteger OTHER_TOKEN_RANK = BigInteger.valueOf(7);
 	private static final String[] QUALIFIERS = { "dev", "snapshot", "alpha", "beta", "pre", "rc" };
 
 	private final String expression;
@@ -166,8 +170,8 @@ public final class VersionRange {
 
 	/**
 	 * Splits a version on both '.' and '-' and classifies every token.
-	 * Empty tokens (leading/trailing separators, "27..1", "-snapshot") and non-alphanumeric
-	 * characters are rejected.
+	 * Empty tokens (leading/trailing separators, "27..1", "-snapshot") are rejected; any other
+	 * character is allowed inside a token.
 	 */
 	private static Version parseVersion(String version) {
 		if (version.isEmpty()) {
@@ -183,8 +187,6 @@ public final class VersionRange {
 				}
 				tokens.add(parseToken(version, version.substring(start, i)));
 				start = i + 1;
-			} else if (!isAsciiLetterOrDigit(c)) {
-				throw new IllegalArgumentException("Invalid version '" + version + "'");
 			}
 		}
 		return new Version(tokens, version);
@@ -208,12 +210,8 @@ public final class VersionRange {
 				return Token.qualifier(BigInteger.valueOf(i), qualifier);
 			}
 		}
-		// Unrecognised qualifiers are kept below numeric tokens, after the predefined ones.
-		return Token.qualifier(UNKNOWN_QUALIFIER_RANK, qualifier);
-	}
-
-	private static boolean isAsciiLetterOrDigit(char c) {
-		return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+		// Any other character combination sorts after every numeric token, alphabetically among themselves.
+		return Token.qualifier(OTHER_TOKEN_RANK, qualifier);
 	}
 
 	private static int skipWhitespace(String value, int pos) {
@@ -285,7 +283,7 @@ public final class VersionRange {
 
 	private static final class Token implements Comparable<Token> {
 
-		/** Token ordering category: predefined qualifiers (0..5) < other qualifiers (6) < numbers (7). */
+		/** Token ordering category: predefined qualifiers (0..5) < numbers (6) < any other token (7). */
 		private final BigInteger category;
 		/** Numeric value, or the lowercase qualifier name. */
 		private final String value;
