@@ -18,10 +18,23 @@ repositories {
 project.ext.mcreatorconf = new Properties()
 file('src/main/resources/mcreator.conf').withInputStream { project.mcreatorconf.load(it) }
 
+def mcreatorVersion = project.mcreatorconf.getProperty('mcreator').trim()
+if (!(mcreatorVersion ==~ '[0-9]+\\.[0-9]+(\\.[0-9]+)?(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?')) {
+    throw new GradleException("Invalid version in mcreator.conf: " + mcreatorVersion)
+}
+def mcreatorVersionCore = mcreatorVersion.split('-', 2)[0]
+def mcreatorVersionParts = new ArrayList<String>(Arrays.asList(mcreatorVersionCore.split('\\.')))
+while (mcreatorVersionParts.size() < 3) {
+    mcreatorVersionParts.add('0')
+}
+
 group = 'net.mcreator'
-version = project.mcreatorconf.getProperty('mcreator')
+version = mcreatorVersion
+project.ext.mcreatorVersion = mcreatorVersion
+// Numeric major.minor.patch used only by installer/bundle metadata that cannot carry a prerelease suffix.
+project.ext.mcreatorVersionCore = mcreatorVersionParts.join('.')
 project.ext.builddate = project.hasProperty('builddate') ? project.getProperty('builddate') : new SimpleDateFormat("wwuHH", Locale.GERMANY).format(new Date())
-project.ext.snapshot = project.hasProperty('snapshot') ? Boolean.parseBoolean((String) project.getProperty('snapshot')) : false
+project.ext.snapshot = mcreatorVersion.contains('-')
 
 compileJava.options.encoding = 'UTF-8'
 

@@ -18,7 +18,7 @@ tasks.register('exportMacX64', Copy.class) {
     into(exportPathX64 + '/Contents/')
     into('') {
         from file('platform/mac/Info.plist') rename('Info.plist', 'Info.plistdos') filter { line ->
-            line.replace('%mcreator%', (String) project.mcreatorconf.getProperty('mcreator')).replace('%build%', project.builddate.toString())
+            line.replace('%mcreator%', (String) project.mcreatorVersion).replace('%versionnumeric%', (String) project.mcreatorVersionCore)
         }
         from file('LICENSE.txt')
     }
@@ -51,8 +51,8 @@ tasks.register('exportMacX64', Copy.class) {
         signAppBundle(file(exportPathX64), System.getenv('MACOS_CERTIFICATE_NAME'))
         notarizeAppBundle(file(exportPathX64))
 
-        def dmgFile = 'build/export/SinoMCreator ' + (String) project.mcreatorconf.getProperty('mcreator') + ' Mac 64bit.dmg'
-        makeDMG(file('build/export/mac_x64'), file(dmgFile), 'SinoMCreator ' + (String) project.mcreatorconf.getProperty('mcreator'))
+        def dmgFile = 'build/export/SinoMCreator ' + project.mcreatorVersion + ' Mac 64bit.dmg'
+        makeDMG(file('build/export/mac_x64'), file(dmgFile), 'SinoMCreator ' + project.mcreatorVersion)
     }
 }
 
@@ -70,7 +70,7 @@ tasks.register('exportMacAarch64', Copy.class) {
     into(exportPathAarch64 + '/Contents/')
     into('') {
         from file('platform/mac/Info.plist') rename('Info.plist', 'Info.plistdos') filter { line ->
-            line.replace('%mcreator%', (String) project.mcreatorconf.getProperty('mcreator')).replace('%build%', project.builddate.toString())
+            line.replace('%mcreator%', (String) project.mcreatorVersion).replace('%versionnumeric%', (String) project.mcreatorVersionCore)
         }
         from file('LICENSE.txt')
     }
@@ -103,8 +103,8 @@ tasks.register('exportMacAarch64', Copy.class) {
         signAppBundle(file(exportPathAarch64), System.getenv('MACOS_CERTIFICATE_NAME'))
         notarizeAppBundle(file(exportPathAarch64))
 
-        def dmgFile = 'build/export/SinoMCreator ' + (String) project.mcreatorconf.getProperty('mcreator') + ' Mac aarch64.dmg'
-        makeDMG(file('build/export/mac_aarch64'), file(dmgFile), 'SinoMCreator ' + (String) project.mcreatorconf.getProperty('mcreator'))
+        def dmgFile = 'build/export/SinoMCreator ' + project.mcreatorVersion + ' Mac aarch64.dmg'
+        makeDMG(file('build/export/mac_aarch64'), file(dmgFile), 'SinoMCreator ' + project.mcreatorVersion)
     }
 }
 

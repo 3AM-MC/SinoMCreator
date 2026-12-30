@@ -9,14 +9,14 @@ SetCompressor "bzip2" ; to improve installer open performance and its size
 !include "MUI2.nsh"
 
 !define MCREATOR_VERSION "%mcreator%"
-!define BUILD "%build%"
+!define MCREATOR_VERSION_NUMERIC "%versionnumeric%"
 
 !define BITS "64"
 
 !searchreplace MCREATOR_VERSION_SHORT ${MCREATOR_VERSION} "." ""
 
 Name "SinoMCreator ${MCREATOR_VERSION}"
-BrandingText "SinoMCreator ${MCREATOR_VERSION}.${BUILD} - based on MCreator by Pylo"
+BrandingText "SinoMCreator ${MCREATOR_VERSION} - based on MCreator by Pylo"
 
 !define MUI_PRODUCT "SinoMCreator"
 !define MUI_ICON "..\..\platform\windows\installer\installer.ico"
@@ -27,10 +27,10 @@ RequestExecutionLevel admin
 VIAddVersionKey ProductName      "SinoMCreator ${MCREATOR_VERSION} Installer"
 VIAddVersionKey Comments         "Installer for SinoMCreator ${MCREATOR_VERSION}"
 VIAddVersionKey CompanyName      "3AM contributors"
-VIAddVersionKey FileVersion      "${MCREATOR_VERSION}.${BUILD}"
+VIAddVersionKey FileVersion      "${MCREATOR_VERSION_NUMERIC}"
 VIAddVersionKey LegalCopyright   "Copyright %year% 3AM contributors; based on MCreator by Pylo"
-VIAddVersionKey FileDescription  "Installer for SinoMCreator ${MCREATOR_VERSION}.${BUILD}"
-VIProductVersion                 "${MCREATOR_VERSION}.${BUILD}.0"
+VIAddVersionKey FileDescription  "Installer for SinoMCreator ${MCREATOR_VERSION}"
+VIProductVersion                 "${MCREATOR_VERSION_NUMERIC}.0"
 
 OutFile "SinoMCreator ${MCREATOR_VERSION} Windows ${BITS}bit.exe"
 
@@ -104,7 +104,7 @@ Section "SinoMCreator ${MCREATOR_VERSION}" Installation
   ;write uninstall information to the registry
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "DisplayName" "SinoMCreator ${MCREATOR_VERSION}"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "Publisher" "3AM contributors"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "DisplayVersion" "${MCREATOR_VERSION}.${BUILD}"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "DisplayVersion" "${MCREATOR_VERSION}"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "UninstallString" "$INSTDIR\uninstall.exe"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "DisplayIcon" "$INSTDIR\mcreator.exe"
   WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${MUI_PRODUCT}" "EstimatedSize" ${INSTALLSIZE}

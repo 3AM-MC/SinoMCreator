@@ -17,13 +17,8 @@ launch4j {
     errTitle = 'SinoMCreator'
     supportUrl = ''
 
-    if (project.snapshot) {
-        fileDescription = "SinoMCreator " + (String) project.mcreatorconf.getProperty('mcreator')
-        textVersion = (String) project.mcreatorconf.getProperty('mcreator')
-    } else {
-        fileDescription = "SinoMCreator " + (String) project.mcreatorconf.getProperty('mcreator') + "." + project.builddate
-        textVersion = (String) project.mcreatorconf.getProperty('mcreator') + "." + project.builddate
-    }
+    fileDescription = "SinoMCreator " + project.mcreatorVersion
+    textVersion = project.mcreatorVersionCore
 
     productName = "SinoMCreator"
     companyName = "3AM"
@@ -57,13 +52,8 @@ tasks.register('exportWin64', Copy.class) {
     }
 }
 
-// Release ZIPs carry the full version shown in the application: mcreator + revision (e.g. 2026.3.59984).
-// Snapshot builds keep their EAP version tag.
-def fullZipVersion = (String) project.mcreatorconf.getProperty('mcreator')
-if (!project.snapshot) {
-    def revision = project.mcreatorconf.getProperty('revision')
-    fullZipVersion += '.' + (revision != null && !revision.trim().isEmpty() ? revision.trim() : project.builddate)
-}
+// ZIPs carry the full version shown in the application, including a -snapshot.<number> suffix when present.
+def fullZipVersion = project.mcreatorVersion
 
 tasks.register('exportWindowsZip', Zip.class) {
     dependsOn exportWin64
@@ -82,8 +72,8 @@ tasks.register('buildInstallerWin64', Exec.class) {
         copy {
             from file('platform/windows/installer/install.nsi') into 'build/export' rename('install.nsi', 'install64.nsi') filter { line ->
                 line.replace('%year%', new Date().format('yyyy'))
-                        .replace('%build%', project.builddate)
-                        .replace('%mcreator%', (String) project.mcreatorconf.getProperty('mcreator'))
+                        .replace('%versionnumeric%', project.mcreatorVersionCore)
+                        .replace('%mcreator%', project.mcreatorVersion)
             }
         }
     }
@@ -98,7 +88,7 @@ tasks.register('buildInstallerWin64', Exec.class) {
 
     doLast {
         delete 'build/export/install64.nsi'
-        signFile(file('build/export/SinoMCreator ' + (String) project.mcreatorconf.getProperty('mcreator') + ' Windows 64bit.exe'))
+        signFile(file('build/export/SinoMCreator ' + project.mcreatorVersion + ' Windows 64bit.exe'))
     }
 }
 
@@ -108,12 +98,9 @@ tasks.register('buildMsixWin64') {
     doLast {
         def workingDir = file('build/export/win64msix')
 
-        def fullVersion = (String) project.mcreatorconf.getProperty('mcreator')
-        if (!project.snapshot) {
-            fullVersion = (String) project.mcreatorconf.getProperty('mcreator') + "." + project.builddate
-        }
-
-        def outFile = file('build/export/SinoMCreator ' + (String) project.mcreatorconf.getProperty('mcreator') + ' Windows 64bit.msix')
+        // MSIX is release-only and requires four numeric components.
+        def fullVersion = project.mcreatorVersionCore
+        def outFile = file('build/export/SinoMCreator ' + project.mcreatorVersion + ' Windows 64bit.msix')
 
         copy { from 'build/export/win64' into workingDir }
         copy { from 'platform/windows/msix' into new File(workingDir, 'Assets') }

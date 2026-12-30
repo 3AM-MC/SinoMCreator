@@ -19,6 +19,7 @@
 package net.mcreator.plugin;
 
 import net.mcreator.Launcher;
+import net.mcreator.util.VersionRange;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -26,7 +27,6 @@ import java.io.File;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
-import java.util.List;
 
 /**
  * <p>A Plugin is a mod for MCreator allowing to alter, improve or extend features. Most of elements inside MCreator are plugin driven.</p>
@@ -44,7 +44,7 @@ public class Plugin implements Comparable<Plugin> {
 	 */
 	private int weight = 0;
 
-	@Nullable private List<Long> supportedversions;
+	@Nullable private String supportedversions;
 
 	private PluginInfo info;
 
@@ -109,9 +109,10 @@ public class Plugin implements Comparable<Plugin> {
 	}
 
 	/**
-	 * <p>The plugin is compatible when the version of MCreator used is included in the supported versions list.</p>
-	 * <p>When the supported versions list is null, the plugin is compatible with all versions of MCreator.</p>
-	 * <p>When the supported versions list contains the short version of MCreator, the plugin is compatible with that MCreator release.</p>
+	 * <p>The plugin is compatible when the full version of MCreator used (for example 2026.4.59984) is contained in
+	 * the supported versions range expression, such as <code>[2026.2,2027)</code>, <code>[2026.4.59984]</code>
+	 * or <code>(0,2028)</code>. Multiple ranges can be joined with a comma to form a union.</p>
+	 * <p>When the supported versions expression is null, the plugin is compatible with all versions of MCreator.</p>
 	 *
 	 * @return <p>If the plugin is compatible with the version used.</p>
 	 */
@@ -120,19 +121,17 @@ public class Plugin implements Comparable<Plugin> {
 		if (supportedversions == null)
 			return true;
 
-		// If the version is in the list (example: 202400112345), plugin is compatible
-		if (supportedversions.contains(Launcher.version.versionlong))
-			return true;
-
-		// If the major version is in the list (example: 2024001) and current version is not a snapshot, plugin is compatible
-		// This is used to make plugin compatible with patch releases of the same major version
-		return !Launcher.version.isSnapshot() && supportedversions.contains(Launcher.version.majorlong);
+		try {
+			return VersionRange.parse(supportedversions).contains(Launcher.version.full);
+		} catch (IllegalArgumentException e) {
+			return false; // malformed expressions are reported by PluginLoader.validatePlugin
+		}
 	}
 
 	/**
-	 * @return <p>The list of supported versions</p>
+	 * @return <p>The version range expression of supported MCreator versions, or null if not specified</p>
 	 */
-	@Nullable public List<Long> getSupportedVersions() {
+	@Nullable public String getSupportedVersions() {
 		return supportedversions;
 	}
 

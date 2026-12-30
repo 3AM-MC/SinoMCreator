@@ -6,10 +6,6 @@ interface ExecCtx {
 
 ext.execCtx = objects.newInstance(ExecCtx)
 
-if (project.snapshot) {
-    project.mcreatorconf.setProperty('mcreator', "EAP " + (String) project.mcreatorconf.getProperty('mcreator') + "." + (String) project.builddate)
-}
-
 tasks.register('cleanupPlugins') {
     doFirst {
         delete 'build/plugins/'
@@ -42,7 +38,7 @@ jar {
     manifest {
         attributes(
                 'Main-Class': 'net.mcreator.Launcher',
-                'MCreator-Version': project.mcreatorconf.getProperty('mcreator'),
+                'MCreator-Version': project.mcreatorVersion,
                 'Build-Date': project.builddate,
                 'Build-Is-Snapshot': project.snapshot
         )
@@ -94,8 +90,8 @@ tasks.register('generateExportReport') {
         if (!rp.isEmpty()) generators.add("Resource Packs " + String.join("/", rp))
         if (!bd.isEmpty()) generators.add("and Bedrock Edition " + String.join("/", bd))
 
-        report += 'mcreator=' + version.toString() + '.' + project.builddate.toString() + '\n'
-        report += 'version=' + (String) project.mcreatorconf.getProperty('mcreator').toString() + '\n'
+        report += 'mcreator=' + project.mcreatorVersion + '\n'
+        report += 'version=' + project.mcreatorVersion + '\n'
         report += 'builddate=' + project.builddate.toString() + '\n'
         report += 'minecraft=' + String.join(", ", generators) + '\n'
 
