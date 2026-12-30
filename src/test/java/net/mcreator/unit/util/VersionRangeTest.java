@@ -25,6 +25,19 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class VersionRangeTest {
 
+	private static void assertLess(String lower, String higher) {
+		VersionRange range = VersionRange.parse("[" + lower + "," + higher + ")");
+		assertTrue(range.contains(lower), lower + " should be included at the lower bound of " + range);
+		assertFalse(range.contains(higher), higher + " should be excluded at the upper bound of " + range);
+		assertThrows(IllegalArgumentException.class, () -> VersionRange.parse("[" + higher + "," + lower + "]"),
+				higher + " should sort after " + lower);
+	}
+
+	private static void assertEquivalent(String first, String second) {
+		assertTrue(VersionRange.parse("[" + first + "]").contains(second), first + " should equal " + second);
+		assertTrue(VersionRange.parse("[" + second + "]").contains(first), second + " should equal " + first);
+	}
+
 	@Test public void halfOpenRange() {
 		VersionRange range = VersionRange.parse("[2026.2,2027)");
 		assertTrue(range.contains("2026.2"));
@@ -125,8 +138,8 @@ public class VersionRangeTest {
 				"[2026.4,2027,2028)", "[2026.4,2027]extra", "[2026.4,2027],", ",[2026.4,2027]",
 				"[2026.4,2027)(2028,2029)", "(2026.4)", "(2026.4]", "[2026.4)", "[2026.4,2026.3]",
 				"(2026.4,2026.4)", "(2026.4,2026.4]", "[2026.4,2026.4)", "(,)", "[,]", "[]",
-				"[2026.a,2027)", "[2026..4,2027)", "[-1,2027)", "[2026.4,-1)", "[+2026,2027)",
-				"[2026.4,2027", "[99999999999999999999,2028)" };
+				"[2026..4,2027)", "[-1,2027)", "[2026.4,-1)", "[+2026,2027)", "[2026.4,2027",
+				"[27.1.0-rc.1,27.1-rc.1)", "[27.1-alpha,27.1-dev)", "[27.1,27.1-snapshot.1]" };
 		for (String expression : invalid) {
 			assertThrows(IllegalArgumentException.class, () -> VersionRange.parse(expression),
 					"Expected rejection of: " + expression);
@@ -142,60 +155,150 @@ public class VersionRangeTest {
 		assertThrows(IllegalArgumentException.class, () -> range.contains(""));
 	}
 
-	@Test public void numericRangeIncludesSnapshotsOfItsReleaseLine() {
+	@Test public void qualifierOrderFollowsMinecraftLoaderRules() {
+		// dev < snapshot < alpha < beta < pre < rc < numeric
+		assertLess("27.1-dev.1", "27.1-snapshot.1");
+		assertLess("27.1-snapshot.1", "27.1-alpha.1");
+		assertLess("27.1-alpha.1", "27.1-beta.1");
+		assertLess("27.1-beta.1", "27.1-pre.1");
+		assertLess("27.1-pre.1", "27.1-rc.1");
+		assertLess("27.1-rc.1", "27.1.0");
+		assertLess("27.1-rc.999999", "27.1.0"); // even a large qualifier sequence stays below numeric zero
+		assertLess("27.1-rc.1", "27.1-0.0");
+		assertLess("27.1-alpha", "27.1.0.1-snapshot.1");
+		// numeric tokens are compared by value, not as strings
+		assertLess("27.1-snapshot.2", "27.1-snapshot.10");
+		assertLess("27.1-snapshot.9", "27.1-snapshot.10");
+		assertLess("27.1-snapshot.10", "27.1-snapshot.100");
+		// the first differing token decides, regardless of what follows
+		assertLess("27.1-snapshot.999", "27.1-alpha.1");
+		assertLess("27.1-beta.1", "27.1-pre.999.999");
+		assertLess("27.1-rc.1", "27.1-0-snapshot.999");
+		// a numeric token sorts above a qualifier in any position
+		assertLess("27.1-snapshot.alpha", "27.1-snapshot.2");
+		assertLess("27.1-alpha.1", "27.1-0");
+	}
+
+	@Test public void dotAndHyphenAreEquivalentSeparators() {
+		assertEquivalent("27.1-snapshot.3", "27-1-snapshot-3");
+		assertEquivalent("27.1-snapshot.3", "27.1-snapshot.3.0");
+		assertEquivalent("27.1", "27-1");
+		assertEquivalent("27.1", "27-1-0-0");
+		assertLess("27.1-snapshot.3", "27.1-alpha.3");
+		// tokens are compared in sequence: the numeric zero before "snapshot" outranks the qualifier
+		assertLess("27.1-snapshot.3", "27.1.0-snapshot.3");
+		assertFalse(VersionRange.parse("[27.1-snapshot.3]").contains("27.1.0-snapshot.3"));
+		assertTrue(VersionRange.parse("[27.1-snapshot.3,27.1.0)").contains("27.1.0-snapshot.3"));
+	}
+
+	@Test public void missingTokensAreTreatedAsNumericZero() {
+		assertEquivalent("27.1", "27.1.0");
+		assertEquivalent("27.1", "27.1.0.0");
+		assertEquivalent("27.1-rc", "27.1-rc.0");
+		assertEquivalent("27.1-snapshot", "27.1-snapshot.0");
+		assertEquivalent("27.1-snapshot.001", "27.1-snapshot.1");
+		assertLess("27.1-snapshot", "27.1-snapshot.1");
+		assertLess("27.1-snapshot.0", "27.1-snapshot.1");
+		assertLess("27.1-snapshot.1", "27.1-snapshot.1.0.1");
+		assertLess("27.1-snapshot.1", "27.1.0");
+		assertLess("27.1-0", "27.1.1-snapshot.1");
+		assertLess("27.1.1-snapshot.1", "27.1.1");
+		assertLess("26.999", "27");
+		// numeric zeros outrank trailing qualifiers on the shorter side
+		assertLess("27-snapshot.999", "27");
+		assertLess("27.1-snapshot.999", "27.1.0");
+	}
+
+	@Test public void caseInsensitiveAndUnknownQualifiers() {
+		assertEquivalent("27.1-SNAPSHOT.3", "27.1-snapshot.3");
+		assertEquivalent("27.1-Beta.2", "27.1-beta.2");
+		assertLess("27.1-Snapshot.2", "27.1-ALPHA.1");
+		// unrecognised qualifiers still sort below numeric tokens; alphabetically among themselves
+		assertLess("27.1-rc.99", "27.1-eap.1");
+		assertLess("27.1-eap.9", "27.1-ga.1");
+		assertLess("27.1-ga.1", "27.1.0");
+		assertEquivalent("27.1-EAP.1", "27.1-eap.1");
+	}
+
+	@Test public void numericRangeIsPlainIntervalComparison() {
 		VersionRange line = VersionRange.parse("[27,28)");
+		assertTrue(line.contains("27"));
+		assertTrue(line.contains("27.0"));
 		assertTrue(line.contains("27.1-snapshot.3"));
 		assertTrue(line.contains("27.1.0-snapshot.3"));
-		assertTrue(line.contains("27.0.0-snapshot.1"));
-		assertTrue(line.contains("27.1.4"));
+		assertTrue(line.contains("27.1-0"));
 		assertTrue(line.contains("27.99.0"));
-		// the next release line's prerelease belongs to 28, not 27
-		assertFalse(line.contains("28.0.0-snapshot.1"));
+		// snapshots sort below their release number, so 28's prereleases are still below 28
+		assertTrue(line.contains("28.0.0-snapshot.1"));
+		assertTrue(line.contains("28-snapshot.1"));
+		assertFalse(line.contains("28"));
 		assertFalse(line.contains("28.0.0"));
+		assertTrue(line.contains("28.0.0-snapshot.1.1")); // still sorts below 28
+		assertFalse(line.contains("28.0.0.1-snapshot.1"));
 		assertFalse(line.contains("28.1-snapshot.3"));
-		assertFalse(line.contains("26.0.0-snapshot.3"));
+		assertFalse(line.contains("28-0"));
+		assertFalse(line.contains("29"));
 		assertFalse(line.contains("26.99.99"));
+		assertFalse(line.contains("26.99.99-snapshot.1"));
 	}
 
-	@Test public void prereleaseOrderingFollowsSemanticVersioning() {
-		VersionRange range = VersionRange.parse(
-				"[27.1-snapshot.3,27.2)");
-		assertTrue(range.contains("27.1-snapshot.3"));
-		assertTrue(range.contains("27.1.0-snapshot.3"));
-		assertTrue(range.contains("27.1-snapshot.4"));
-		assertTrue(range.contains("27.1-snapshot.10"));
-		assertTrue(range.contains("27.1-snapshot.9.9"));
-		assertFalse(range.contains("27.1-snapshot"));
-		assertFalse(range.contains("27.1-snapshot.2"));
-		assertTrue(range.contains("27.1.0"));
-		assertTrue(range.contains("27.1.5-snapshot.1"));
-		assertFalse(range.contains("27.2-snapshot.1"));
-		assertFalse(range.contains("27.2"));
-		assertFalse(range.contains("27.2.0-snapshot.1"));
-		assertFalse(range.contains("27.2.0.1-snapshot.1"));
-		assertFalse(range.contains("27.0.99"));
+	@Test public void exclusiveNumericUpperExcludesVersionsSortingAboveIt() {
+		VersionRange range = VersionRange.parse("[27.0.2,27.1)");
+		assertTrue(range.contains("27.0.2"));
+		assertTrue(range.contains("27.0.3"));
+		assertTrue(range.contains("27.0.5-snapshot.1"));
+		assertTrue(range.contains("27.0.3-rc.1"));
+		assertTrue(range.contains("27.0.9-dev.9"));
+		// a prerelease sorts below the release with the same leading tokens
+		assertFalse(range.contains("27.0.2-snapshot.1"));
+		assertFalse(range.contains("27.0.2-rc.99"));
+		assertFalse(range.contains("27.0.1"));
+		// 27.1-snapshot.1 < 27.1, so it lies inside the open upper bound
+		assertTrue(range.contains("27.1-snapshot.1"));
+		assertTrue(range.contains("27.1-rc.1"));
+		assertTrue(range.contains("27.1-snapshot.0"));
+		assertFalse(range.contains("27.1-0-0")); // trailing zeros equal 27.1, the exclusive upper bound
+		assertFalse(range.contains("27.1"));
+		assertFalse(range.contains("27.1.0.0"));
+		assertTrue(range.contains("27.1.0.0-snapshot.1"));
+		assertFalse(range.contains("27.1.0.0.1-snapshot.1"));
 
-		VersionRange inclusiveUpper = VersionRange.parse("[27.1-snapshot.3,27.1]");
-		assertTrue(inclusiveUpper.contains("27.1-snapshot.3"));
-		assertTrue(inclusiveUpper.contains("27.1-snapshot.4"));
-		assertTrue(inclusiveUpper.contains("27.1"));
-		assertFalse(inclusiveUpper.contains("27.1.1-snapshot.1"));
+		VersionRange inclusive = VersionRange.parse("[27.0.2,27.1]");
+		assertTrue(inclusive.contains("27.1-snapshot.1"));
+		assertTrue(inclusive.contains("27.1"));
+		assertTrue(inclusive.contains("27.1.0.0"));
+		assertFalse(inclusive.contains("27.1.1-snapshot.1"));
 	}
 
-	@Test public void prereleaseBoundsAreRespected() {
+	@Test public void prereleaseRangeBoundsAreRespected() {
 		VersionRange range = VersionRange.parse("[27.1-snapshot.3,27.1-snapshot.5)");
 		assertTrue(range.contains("27.1-snapshot.3"));
 		assertTrue(range.contains("27.1-snapshot.4"));
+		assertTrue(range.contains("27.1-snapshot.3.1"));
 		assertFalse(range.contains("27.1-snapshot.5"));
-		assertFalse(range.contains("27.1"));
 		assertFalse(range.contains("27.1-snapshot.2"));
+		assertFalse(range.contains("27.1-snapshot"));
+		assertFalse(range.contains("27.1"));
 
-		VersionRange exclusiveLower = VersionRange.parse("(27.1-snapshot.3,27.2)");
-		assertFalse(exclusiveLower.contains("27.1-snapshot.3"));
-		assertTrue(exclusiveLower.contains("27.1-snapshot.4"));
-		assertTrue(exclusiveLower.contains("27.1"));
-		// an exclusive numeric upper bound closes the whole bound release line
-		assertFalse(VersionRange.parse("(27.1-snapshot.3,27.1)").contains("27.1-snapshot.4"));
+		VersionRange lowerExcluded = VersionRange.parse("(27.1-snapshot.3,27.2)");
+		assertFalse(lowerExcluded.contains("27.1-snapshot.3"));
+		assertTrue(lowerExcluded.contains("27.1-snapshot.4"));
+		assertTrue(lowerExcluded.contains("27.1.0"));
+		assertTrue(lowerExcluded.contains("27.1.0-snapshot.1"));
+		assertTrue(lowerExcluded.contains("27.1.5-snapshot.1"));
+		assertTrue(lowerExcluded.contains("27.2-rc.1")); // still below the exclusive bound 27.2
+		assertTrue(lowerExcluded.contains("27.2.0-snapshot.1"));
+		assertFalse(lowerExcluded.contains("27.2"));
+		assertFalse(lowerExcluded.contains("27.2.0.1-snapshot.1"));
+		assertFalse(lowerExcluded.contains("27.0.99"));
+
+		VersionRange upperInclusive = VersionRange.parse("[27.1-snapshot.3,27.1]");
+		assertTrue(upperInclusive.contains("27.1-snapshot.3"));
+		assertTrue(upperInclusive.contains("27.1-snapshot.4"));
+		assertTrue(upperInclusive.contains("27.1"));
+		assertTrue(upperInclusive.contains("27.1.0"));
+		assertTrue(upperInclusive.contains("27.1.0-snapshot.1"));
+		assertFalse(upperInclusive.contains("27.1.1-snapshot.1"));
 
 		assertThrows(IllegalArgumentException.class,
 				() -> VersionRange.parse("[27.1-snapshot.5,27.1-snapshot.3]"));
@@ -203,55 +306,55 @@ public class VersionRangeTest {
 				() -> VersionRange.parse("[27.1-snapshot.3,27.1-snapshot.3)"));
 	}
 
-	@Test public void exclusiveNumericBoundExcludesWholePrereleaseLine() {
-		VersionRange range = VersionRange.parse("[27.0.2,27.1)");
-		assertTrue(range.contains("27.0.2"));
-		assertTrue(range.contains("27.0.5-snapshot.1"));
-		assertTrue(range.contains("27.0.2-snapshot.1"));
-		assertTrue(range.contains("27.0.2-snapshot.99"));
-		assertFalse(range.contains("27.1-snapshot.1"));
-
-		VersionRange inclusive = VersionRange.parse("[27.0.2,27.1]");
-		assertTrue(inclusive.contains("27.1-snapshot.1"));
-		assertFalse(inclusive.contains("27.1.1-snapshot.1"));
-	}
-
-	@Test public void exactSnapshotMatchesOnlyThatPrerelease() {
+	@Test public void exactSnapshotMatchesOnlyEquivalentTokenSequence() {
 		VersionRange exact = VersionRange.parse("[27.1-snapshot.3]");
 		assertTrue(exact.contains("27.1-snapshot.3"));
-		assertTrue(exact.contains("27.1-snapshot.03")); // numeric identifiers compare numerically
-		assertTrue(exact.contains("27.1.0-snapshot.3"));
+		assertTrue(exact.contains("27.1-snapshot.03")); // numeric tokens compare numerically
+		assertTrue(exact.contains("27-1-snapshot-3"));
+		assertTrue(exact.contains("27.1-snapshot.3.0"));
 		assertFalse(exact.contains("27.1-snapshot.4"));
 		assertFalse(exact.contains("27.1-snapshot"));
 		assertFalse(exact.contains("27.1.0"));
 		assertFalse(exact.contains("27.1.1-snapshot.3"));
+		// the leading tokens differ: [27, 1, 0, snapshot, 3] is not [27, 1, snapshot, 3]
+		assertFalse(exact.contains("27.1.0-snapshot.3"));
+		assertFalse(exact.contains("27.1.0-snapshot.3.0"));
+
+		VersionRange release = VersionRange.parse("[27.1.0]");
+		assertTrue(release.contains("27.1"));
+		assertTrue(release.contains("27-1"));
+		assertTrue(release.contains("27.1.0.0"));
+		assertTrue(release.contains("27.1-0")); // '-' is a separator, so this is [27, 1, 0]
+		assertFalse(release.contains("27.1-snapshot"));
+		assertFalse(release.contains("27.1.0-snapshot.1"));
 	}
 
-	@Test public void prereleaseComparisonEdgeCases() {
-		// numeric identifiers are always lower than alphanumeric ones
-		assertTrue(VersionRange.parse("[27.1-1,27.1-alpha)").contains("27.1-1"));
-		assertFalse(VersionRange.parse("[27.1-alpha,27.1)").contains("27.1-1"));
-		assertTrue(VersionRange.parse("[27.1-alpha,27.1.0]").contains("27.1-alpha.1"));
-		// shorter prerelease has lower precedence when the common identifiers match
-		assertFalse(VersionRange.parse("[27.1-snapshot.3,27.1)").contains("27.1-snapshot"));
-		// very large numeric prerelease identifiers do not overflow
-		VersionRange huge = VersionRange.parse("[27.1-snapshot.18446744073709551615,27.1-snapshot.18446744073709551616]");
+	@Test public void largeNumericTokensDoNotOverflow() {
+		VersionRange huge = VersionRange.parse(
+				"[27.1-snapshot.18446744073709551615,27.1-snapshot.18446744073709551616]");
 		assertTrue(huge.contains("27.1-snapshot.18446744073709551615"));
 		assertTrue(huge.contains("27.1-snapshot.18446744073709551616"));
 		assertFalse(huge.contains("27.1-snapshot.18446744073709551614"));
+		assertLess("27.1-snapshot.18446744073709551615", "27.1-snapshot.18446744073709551616");
+		assertLess("27-snapshot.9999999999999999999999999999999999999999", "27.0");
 	}
 
-	@Test public void malformedPrereleasesAreRejected() {
-		String[] invalid = { "[27.1.0-]", "[27.1.0-snapshot..3]", "[27.1.0-snapshot_3]",
-				"[27.1.0+build]", "[27.1.0-+3]", "[-snapshot.3,27.1)", "[27.1.0-snapshot.3.4,27.1-snapshot.3)" };
-		VersionRange range = VersionRange.parse("[27,28)");
-		assertThrows(IllegalArgumentException.class, () -> range.contains("27.1.0-"));
-		assertThrows(IllegalArgumentException.class, () -> range.contains("27.1.0-snapshot..3"));
-		assertThrows(IllegalArgumentException.class, () -> range.contains("27.1.0-snapshot_3"));
-		assertThrows(IllegalArgumentException.class, () -> range.contains("27.1.0+build"));
-		for (String expression : invalid) {
+	@Test public void malformedVersionsAreRejected() {
+		String[] invalidExpressions = { "[27.1.0-]", "[27.1.0-snapshot..3]", "[27.1.0-snapshot_3]",
+				"[27.1.0+build]", "[27.1.0-+3]", "[-snapshot.3,27.1)", "[27.1.0-snapshot.3.4,27.1-snapshot.3)",
+				"[27.1.0--snapshot,27.2)", "[27.1.0-.snapshot,27.2)", "[.27.1,27.2)", "[27.1.,27.2)",
+				"[27.1-rc.1,27.1-rc.1)" };
+		for (String expression : invalidExpressions) {
 			assertThrows(IllegalArgumentException.class, () -> VersionRange.parse(expression),
 					"Expected rejection of: " + expression);
+		}
+		VersionRange range = VersionRange.parse("[27,28)");
+		String[] invalidVersions = { "27.1.0-", "27.1.0-snapshot..3", "27.1.0-snapshot_3", "27.1.0+build",
+				"27.1.0--snapshot", "27.1.0-.snapshot", ".27.1", "27.1.", "-27.1", "27.1-rc.1-",
+				"27.1 snapshot" };
+		for (String version : invalidVersions) {
+			assertThrows(IllegalArgumentException.class, () -> range.contains(version),
+					"Expected rejection of: " + version);
 		}
 	}
 

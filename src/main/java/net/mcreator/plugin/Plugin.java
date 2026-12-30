@@ -18,12 +18,15 @@
 
 package net.mcreator.plugin;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import net.mcreator.Launcher;
 import net.mcreator.util.VersionRange;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.io.File;
+import java.math.BigInteger;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
@@ -32,6 +35,14 @@ import java.net.URL;
  * <p>A Plugin is a mod for MCreator allowing to alter, improve or extend features. Most of elements inside MCreator are plugin driven.</p>
  */
 public class Plugin implements Comparable<Plugin> {
+
+	/**
+	 * Upstream (Pylo) major version code that legacy numeric plugin declarations are matched against.
+	 * Upstream encodes major.minor as major * 1000 + minor, so 2026.3 is 2026003.
+	 * Plugins declaring the legacy JSON array format are considered compatible while it contains this value.
+	 * Update this constant when the upstream main branch bumps its version.
+	 */
+	public static final long LEGACY_UPSTREAM_MAJOR = 2026003L;
 
 	transient File file;
 	transient boolean builtin;
@@ -44,7 +55,11 @@ public class Plugin implements Comparable<Plugin> {
 	 */
 	private int weight = 0;
 
-	@Nullable private String supportedversions;
+	/**
+	 * Either a version range expression string (e.g. {@code "[2026.2,2027)"}) or a legacy Pylo JSON array
+	 * of numeric version codes (e.g. {@code [2026003, 2027001]}).
+	 */
+	@Nullable private JsonElement supportedversions;
 
 	private PluginInfo info;
 
@@ -112,6 +127,8 @@ public class Plugin implements Comparable<Plugin> {
 	 * <p>The plugin is compatible when the full version of MCreator used (for example 2026.4.59984) is contained in
 	 * the supported versions range expression, such as <code>[2026.2,2027)</code>, <code>[2026.4.59984]</code>
 	 * or <code>(0,2028)</code>. Multiple ranges can be joined with a comma to form a union.</p>
+	 * <p>Plugins using the legacy Pylo numeric array format (for example <code>[2026003, 2027001]</code>)
+	 * are compatible when the array contains {@link #LEGACY_UPSTREAM_MAJOR}.</p>
 	 * <p>When the supported versions expression is null, the plugin is compatible with all versions of MCreator.</p>
 	 *
 	 * @return <p>If the plugin is compatible with the version used.</p>
@@ -121,18 +138,77 @@ public class Plugin implements Comparable<Plugin> {
 		if (supportedversions == null)
 			return true;
 
+		if (supportedversions.isJsonArray())
+			return containsLegacyCompatibleCode(supportedversions.getAsJsonArray());
+
+		if (!isRangeExpression())
+			return false; // bare numbers are not range expressions
+
 		try {
-			return VersionRange.parse(supportedversions).contains(Launcher.version.full);
+			return VersionRange.parse(supportedversions.getAsString()).contains(Launcher.version.full);
 		} catch (IllegalArgumentException e) {
 			return false; // malformed expressions are reported by PluginLoader.validatePlugin
 		}
 	}
 
 	/**
-	 * @return <p>The version range expression of supported MCreator versions, or null if not specified</p>
+	 * Checks whether the supportedversions metadata is well-formed: either a version range expression
+	 * accepted by {@link VersionRange#parse(String)}, or a legacy Pylo array of integer version codes.
+	 *
+	 * @return <p>null when valid or not specified, otherwise a description of the problem</p>
+	 */
+	@Nullable public String getSupportedVersionsError() {
+		if (supportedversions == null)
+			return null;
+		if (supportedversions.isJsonArray()) {
+			for (JsonElement version : supportedversions.getAsJsonArray()) {
+				if (!isIntegralNumber(version))
+					return "legacy supportedversions entries must be integer numbers";
+			}
+			return null;
+		}
+		if (!isRangeExpression())
+			return "supportedversions must be a range expression or a legacy numeric array";
+		try {
+			VersionRange.parse(supportedversions.getAsString());
+			return null;
+		} catch (IllegalArgumentException e) {
+			return e.getMessage();
+		}
+	}
+
+	private boolean isRangeExpression() {
+		return supportedversions != null && supportedversions.isJsonPrimitive() && supportedversions.getAsJsonPrimitive()
+				.isString();
+	}
+
+	private static boolean containsLegacyCompatibleCode(JsonArray versions) {
+		for (JsonElement version : versions) {
+			if (isIntegralNumber(version) && version.getAsBigInteger().equals(BigInteger.valueOf(LEGACY_UPSTREAM_MAJOR)))
+				return true;
+		}
+		return false;
+	}
+
+	private static boolean isIntegralNumber(JsonElement element) {
+		if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber())
+			return false;
+		try {
+			element.getAsBigInteger();
+			return true;
+		} catch (NumberFormatException e) {
+			return false;
+		}
+	}
+
+	/**
+	 * @return <p>The version range expression of supported MCreator versions (or the JSON text of a legacy numeric
+	 * array), or null if not specified</p>
 	 */
 	@Nullable public String getSupportedVersions() {
-		return supportedversions;
+		if (supportedversions == null)
+			return null;
+		return isRangeExpression() ? supportedversions.getAsString() : supportedversions.toString();
 	}
 
 	/**

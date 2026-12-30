@@ -75,7 +75,7 @@ public class MCreatorVersionNumberTest {
 		VersionRange line = VersionRange.parse("[27,28)");
 		assertTrue(line.contains(version("27.1-snapshot.3").full));
 		assertTrue(line.contains(version("27.1.4").full));
-		assertFalse(line.contains(version("28.0.0-snapshot.1").full));
+		assertTrue(line.contains(version("28.0.0-snapshot.1").full)); // snapshot sorts below 28
 		assertTrue(VersionRange.parse("[27.1-snapshot.3]").contains(version("27.1-snapshot.3").full));
 		assertFalse(VersionRange.parse("[27.1-snapshot.3]").contains(version("27.1-snapshot.4").full));
 	}

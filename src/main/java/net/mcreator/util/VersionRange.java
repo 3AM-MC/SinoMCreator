@@ -24,6 +24,7 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * <p>Parses and evaluates version range expressions, such as
@@ -32,18 +33,29 @@ import java.util.List;
  * <code>(</code> / <code>)</code> exclude it. A single version in square brackets (<code>[27.1.4]</code>)
  * matches exactly that version. A missing bound leaves the interval open in that direction, e.g. <code>[27.1,)</code>.
  * Multiple ranges can be joined with a top-level comma to form a union, e.g. <code>[27.0,27.1),[27.2,)</code>.</p>
- * <p>Version numbers use <code>major.minor.patch</code> (for example <code>27.1.4</code>), with an optional
- * prerelease suffix (for example <code>27.1-snapshot.3</code>, whose patch component is zero).
- * Numeric components are compared as numbers with missing patch/minor components treated as zero.
- * Prerelease identifiers are compared numeric-first according to Semantic Versioning precedence:
- * <code>27.1-snapshot.3 &lt; 27.1-snapshot.4 &lt; 27.1.0</code>.</p>
- * <p>For convenience when a range selects a whole release line, a numeric release bound also covers the
- * prereleases of that same version: <code>[27,28)</code> contains <code>27.1-snapshot.3</code> while
- * <code>28.0.0-snapshot.1</code> belongs to the next line and is excluded. An exclusive bound excludes the
- * whole bound version (for example <code>(27.1,27.2)</code> does not contain <code>27.1-snapshot.3</code>).
- * Exact ranges still require full version equality including the prerelease suffix.</p>
+ * <p>Versions are compared like the version identifiers used by Minecraft / Modrinth loaders:
+ * both <code>.</code> and <code>-</code> are token separators with the same meaning, and tokens are compared
+ * from left to right. Numeric tokens are compared by numeric value (leading zeros are not significant), so
+ * <code>27.1-snapshot.10 &gt; 27.1-snapshot.9</code>. Any token that is not a number is a qualifier and sorts
+ * below every numeric token, in this order:
+ * <code>dev &lt; snapshot &lt; alpha &lt; beta &lt; pre &lt; rc &lt; number</code>.
+ * So <code>27.1-snapshot.1 &lt; 27.1-snapshot.2 &lt; 27.1.0</code> and
+ * <code>27.1-dev.1 &lt; 27.1-snapshot.1 &lt; 27.1-alpha.1 &lt; 27.1-beta.1 &lt; 27.1-pre.1 &lt; 27.1-rc.1 &lt; 27.1.0</code>.
+ * Qualifier names are case-insensitive. Other alphanumeric qualifiers sort after <code>rc</code> (still below
+ * numeric tokens), alphabetically among themselves.</p>
+ * <p>When one side runs out of tokens, the missing tokens are treated as numeric zero, just like a missing
+ * component of a version: <code>27.1</code> equals <code>27.1.0</code>, and <code>27.1-snapshot</code> equals
+ * <code>27.1-snapshot.0</code> and is below <code>27.1-snapshot.1</code>.</p>
+ * <p>Ranges are plain interval comparisons under this ordering: an exclusive upper bound also excludes any
+ * prerelease that sorts below it. For example, <code>[27,28)</code> contains <code>28.0.0-snapshot.1</code>,
+ * because that version sorts below <code>28</code>. This is not SemVer precedence where the core and
+ * prerelease parts are compared separately.</p>
  */
 public final class VersionRange {
+
+	private static final BigInteger NUMERIC_RANK = BigInteger.valueOf(7);
+	private static final BigInteger UNKNOWN_QUALIFIER_RANK = BigInteger.valueOf(6);
+	private static final String[] QUALIFIERS = { "dev", "snapshot", "alpha", "beta", "pre", "rc" };
 
 	private final String expression;
 	private final List<Interval> intervals;
@@ -152,71 +164,56 @@ public final class VersionRange {
 		return new Interval(lower, lowerInclusive, upper, upperInclusive, false);
 	}
 
+	/**
+	 * Splits a version on both '.' and '-' and classifies every token.
+	 * Empty tokens (leading/trailing separators, "27..1", "-snapshot") and non-alphanumeric
+	 * characters are rejected.
+	 */
 	private static Version parseVersion(String version) {
-		int separator = version.indexOf('-');
-		String core = separator < 0 ? version : version.substring(0, separator);
-		String prerelease = separator < 0 ? null : version.substring(separator + 1);
-		String[] parts = core.split("\\.", -1);
-		long[] result = new long[parts.length];
-		for (int i = 0; i < parts.length; i++) {
-			String part = parts[i];
-			if (part.isEmpty()) {
-				throw new IllegalArgumentException("Invalid version '" + version + "'");
-			}
-			for (int j = 0; j < part.length(); j++) {
-				char c = part.charAt(j);
-				if (c < '0' || c > '9') {
+		if (version.isEmpty()) {
+			throw new IllegalArgumentException("Invalid version '" + version + "'");
+		}
+		List<Token> tokens = new ArrayList<>();
+		int start = 0;
+		for (int i = 0; i <= version.length(); i++) {
+			char c = i < version.length() ? version.charAt(i) : '.';
+			if (c == '.' || c == '-') {
+				if (i == start) {
 					throw new IllegalArgumentException("Invalid version '" + version + "'");
 				}
-			}
-			try {
-				result[i] = Long.parseLong(part);
-			} catch (NumberFormatException e) {
+				tokens.add(parseToken(version, version.substring(start, i)));
+				start = i + 1;
+			} else if (!isAsciiLetterOrDigit(c)) {
 				throw new IllegalArgumentException("Invalid version '" + version + "'");
 			}
 		}
-		List<String> identifiers = new ArrayList<>();
-		if (prerelease != null) {
-			if (prerelease.isEmpty()) {
-				throw new IllegalArgumentException("Invalid version '" + version + "'");
-			}
-			for (String identifier : prerelease.split("\\.", -1)) {
-				if (identifier.isEmpty()) {
-					throw new IllegalArgumentException("Invalid version '" + version + "'");
-				}
-				for (int j = 0; j < identifier.length(); j++) {
-					char c = identifier.charAt(j);
-					if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
-							|| c == '-')) {
-						throw new IllegalArgumentException("Invalid version '" + version + "'");
-					}
-				}
-				identifiers.add(identifier);
-			}
-		}
-		return new Version(result, identifiers, version);
+		return new Version(tokens, version);
 	}
 
-	private static int compareCore(long[] first, long[] second) {
-		int length = Math.max(first.length, second.length);
-		for (int i = 0; i < length; i++) {
-			long a = i < first.length ? first[i] : 0L;
-			long b = i < second.length ? second[i] : 0L;
-			if (a != b) {
-				return Long.compare(a, b);
-			}
-		}
-		return 0;
-	}
-
-	private static boolean isNumeric(String identifier) {
-		for (int i = 0; i < identifier.length(); i++) {
-			char c = identifier.charAt(i);
+	private static Token parseToken(String version, String text) {
+		boolean numeric = true;
+		for (int i = 0; i < text.length(); i++) {
+			char c = text.charAt(i);
 			if (c < '0' || c > '9') {
-				return false;
+				numeric = false;
+				break;
 			}
 		}
-		return true;
+		if (numeric) {
+			return Token.number(new BigInteger(text));
+		}
+		String qualifier = text.toLowerCase(Locale.ROOT);
+		for (int i = 0; i < QUALIFIERS.length; i++) {
+			if (QUALIFIERS[i].equals(qualifier)) {
+				return Token.qualifier(BigInteger.valueOf(i), qualifier);
+			}
+		}
+		// Unrecognised qualifiers are kept below numeric tokens, after the predefined ones.
+		return Token.qualifier(UNKNOWN_QUALIFIER_RANK, qualifier);
+	}
+
+	private static boolean isAsciiLetterOrDigit(char c) {
+		return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
 	}
 
 	private static int skipWhitespace(String value, int pos) {
@@ -271,11 +268,7 @@ public final class VersionRange {
 			}
 			if (lower != null) {
 				int cmp = version.compareTo(lower);
-				if (cmp < 0 && !(lowerInclusive && lower.isRelease() && version.isPrerelease()
-						&& version.coreEquals(lower))) {
-					return false;
-				}
-				if (cmp == 0 && !lowerInclusive) {
+				if (cmp < 0 || (cmp == 0 && !lowerInclusive)) {
 					return false;
 				}
 			}
@@ -284,69 +277,72 @@ public final class VersionRange {
 				if (cmp > 0 || (cmp == 0 && !upperInclusive)) {
 					return false;
 				}
-				if (cmp < 0 && !upperInclusive && upper.isRelease() && version.isPrerelease()
-						&& version.coreEquals(upper)) {
-					return false;
-				}
 			}
 			return true;
 		}
 
 	}
 
+	private static final class Token implements Comparable<Token> {
+
+		/** Token ordering category: predefined qualifiers (0..5) < other qualifiers (6) < numbers (7). */
+		private final BigInteger category;
+		/** Numeric value, or the lowercase qualifier name. */
+		private final String value;
+		private final BigInteger number;
+		private final boolean numeric;
+
+		private Token(BigInteger category, String value, BigInteger number, boolean numeric) {
+			this.category = category;
+			this.value = value;
+			this.number = number;
+			this.numeric = numeric;
+		}
+
+		private static Token number(BigInteger value) {
+			return new Token(NUMERIC_RANK, null, value, true);
+		}
+
+		private static Token qualifier(BigInteger category, String value) {
+			return new Token(category, value, null, false);
+		}
+
+		private static Token missing() {
+			// A version that ends early continues as numeric zeros ("0").
+			return number(BigInteger.ZERO);
+		}
+
+		@Override public int compareTo(Token other) {
+			int cmp = category.compareTo(other.category);
+			if (cmp != 0) {
+				return cmp;
+			}
+			return numeric ? number.compareTo(other.number) : value.compareTo(other.value);
+		}
+
+	}
+
 	private static final class Version implements Comparable<Version> {
 
-		private final long[] core;
-		private final List<String> prerelease;
+		private final List<Token> tokens;
 		@SuppressWarnings("unused") private final String text;
 
-		private Version(long[] core, List<String> prerelease, String text) {
-			this.core = core;
-			this.prerelease = prerelease;
+		private Version(List<Token> tokens, String text) {
+			this.tokens = tokens;
 			this.text = text;
 		}
 
-		private boolean isRelease() {
-			return prerelease.isEmpty();
-		}
-
-		private boolean isPrerelease() {
-			return !prerelease.isEmpty();
-		}
-
-		private boolean coreEquals(Version other) {
-			return compareCore(core, other.core) == 0;
-		}
-
 		@Override public int compareTo(Version other) {
-			int coreComparison = compareCore(core, other.core);
-			if (coreComparison != 0) {
-				return coreComparison;
-			}
-			if (prerelease.isEmpty() || other.prerelease.isEmpty()) {
-				return Boolean.compare(prerelease.isEmpty(), other.prerelease.isEmpty());
-			}
-			int length = Math.min(prerelease.size(), other.prerelease.size());
+			int length = Math.max(tokens.size(), other.tokens.size());
 			for (int i = 0; i < length; i++) {
-				String first = prerelease.get(i);
-				String second = other.prerelease.get(i);
-				boolean firstNumeric = isNumeric(first);
-				boolean secondNumeric = isNumeric(second);
-				if (firstNumeric && secondNumeric) {
-					int cmp = new BigInteger(first).compareTo(new BigInteger(second));
-					if (cmp != 0) {
-						return cmp;
-					}
-				} else if (firstNumeric != secondNumeric) {
-					return firstNumeric ? -1 : 1;
-				} else {
-					int cmp = first.compareTo(second);
-					if (cmp != 0) {
-						return cmp;
-					}
+				Token first = i < tokens.size() ? tokens.get(i) : Token.missing();
+				Token second = i < other.tokens.size() ? other.tokens.get(i) : Token.missing();
+				int cmp = first.compareTo(second);
+				if (cmp != 0) {
+					return cmp;
 				}
 			}
-			return Integer.compare(prerelease.size(), other.prerelease.size());
+			return 0;
 		}
 
 		@Override public String toString() {

@@ -29,7 +29,6 @@ import net.mcreator.io.zip.ZipIO;
 import net.mcreator.preferences.PreferencesManager;
 import net.mcreator.ui.MCreatorApplication;
 import net.mcreator.util.Tuple;
-import net.mcreator.util.VersionRange;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -288,15 +287,11 @@ public class PluginLoader extends URLClassLoader {
 			return null;
 		}
 
-		String supportedVersions = plugin.getSupportedVersions();
-		if (supportedVersions != null) {
-			try {
-				VersionRange.parse(supportedVersions);
-			} catch (IllegalArgumentException e) {
-				LOG.warn("Plugin {} has an invalid supportedversions range: {}", plugin.getID(), e.getMessage());
-				failedPlugins.add(new PluginLoadFailure(plugin, "invalid supportedversions: " + e.getMessage()));
-				return null;
-			}
+		String supportedVersionsError = plugin.getSupportedVersionsError();
+		if (supportedVersionsError != null) {
+			LOG.warn("Plugin {} has an invalid supportedversions value: {}", plugin.getID(), supportedVersionsError);
+			failedPlugins.add(new PluginLoadFailure(plugin, "invalid supportedversions: " + supportedVersionsError));
+			return null;
 		}
 
 		if (!plugin.isCompatible()) {

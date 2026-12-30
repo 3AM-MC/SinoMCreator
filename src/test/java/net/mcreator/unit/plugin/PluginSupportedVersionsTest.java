@@ -19,7 +19,6 @@
 package net.mcreator.unit.plugin;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonSyntaxException;
 import net.mcreator.Launcher;
 import net.mcreator.plugin.Plugin;
 import net.mcreator.util.MCreatorVersionNumber;
@@ -85,13 +84,32 @@ public class PluginSupportedVersionsTest {
 		assertFalse(plugin("{\"id\":\"c\",\"supportedversions\":\"\"}").isCompatible());
 	}
 
-	@Test public void legacyEnumFormatIsRejected() {
-		setMCreatorVersion("2026.4", "59984");
-		// the old format was a JSON array of numbers; it is no longer accepted
-		assertThrows(JsonSyntaxException.class, () -> plugin("{\"id\":\"a\",\"supportedversions\":[2026004]}"));
-		// a bare number is not a valid range expression either, even though Gson coerces scalars to String
+	@Test public void legacyPyloNumericArraysAreSupported() {
+		setMCreatorVersion("27.1-snapshot.1");
+		// Pylo-format plugin metadata: compatible when the array contains the upstream major code 2026003
+		Plugin legacy = plugin("{\"id\":\"a\",\"supportedversions\":[2026003, 2027001, 202400412345]}");
+		assertEquals("[2026003,2027001,202400412345]", legacy.getSupportedVersions());
+		assertNull(legacy.getSupportedVersionsError());
+		assertTrue(legacy.isCompatible());
+		assertTrue(plugin("{\"id\":\"a\",\"supportedversions\":[2026003]}").isCompatible());
+		// the upstream legacy match applies to snapshots too
+		setMCreatorVersion("27.1-snapshot.2");
+		assertTrue(plugin("{\"id\":\"a\",\"supportedversions\":[2026004, 2026003]}").isCompatible());
+
+		// other upstream release codes are not matched
+		Plugin otherRelease = plugin("{\"id\":\"a\",\"supportedversions\":[2026004, 2027001, 202400412345]}");
+		assertNull(otherRelease.getSupportedVersionsError());
+		assertFalse(otherRelease.isCompatible());
+		// fork-style range strings do not accept numeric Pylo codes
+		assertFalse(plugin("{\"id\":\"a\",\"supportedversions\":\"[2026003]\"}").isCompatible());
+		assertTrue(plugin("{\"id\":\"a\",\"supportedversions\":\"[27,28)\"}").isCompatible());
+
+		// legacy entries must be integer numbers; bare numbers are neither ranges nor arrays
+		assertNotNull(plugin("{\"id\":\"a\",\"supportedversions\":[2026003, \"x\"]}").getSupportedVersionsError());
+		assertNotNull(plugin("{\"id\":\"a\",\"supportedversions\":[2026003.5]}").getSupportedVersionsError());
 		Plugin numeric = plugin("{\"id\":\"a\",\"supportedversions\":2026004}");
 		assertEquals("2026004", numeric.getSupportedVersions());
+		assertNotNull(numeric.getSupportedVersionsError());
 		assertFalse(numeric.isCompatible());
 	}
 
@@ -114,8 +132,10 @@ public class PluginSupportedVersionsTest {
 		assertFalse(plugin("{\"id\":\"e\",\"supportedversions\":\"[27,27.1.4)\"}").isCompatible());
 
 		setMCreatorVersion("28.0.0-snapshot.1");
-		assertFalse(plugin("{\"id\":\"a\",\"supportedversions\":\"[27,28)\"}").isCompatible());
-		assertTrue(plugin("{\"id\":\"b\",\"supportedversions\":\"[28,29)\"}").isCompatible());
+		// a snapshot sorts below its release number: plain interval comparison keeps it inside [27,28)
+		assertTrue(plugin("{\"id\":\"a\",\"supportedversions\":\"[27,28)\"}").isCompatible());
+		assertFalse(plugin("{\"id\":\"b\",\"supportedversions\":\"[28,29)\"}").isCompatible());
+		assertTrue(plugin("{\"id\":\"c\",\"supportedversions\":\"[28-snapshot.1,29)\"}").isCompatible());
 	}
 
 }
