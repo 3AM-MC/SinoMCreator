@@ -120,6 +120,20 @@ public final class WorkspaceFileManager implements Closeable {
 		}
 	}
 
+	/**
+	 * Stops the autosave scheduler without saving the workspace. Used when loading of a workspace is aborted before
+	 * it was fully opened, so the original workspace file on disk stays untouched.
+	 */
+	public void closeWithoutSaving() {
+		try {
+			if (lastSchedule != null)
+				lastSchedule.cancel(true);
+			dataSaveExecutor.shutdownNow();
+		} catch (Exception e) {
+			LOG.error("Failed to stop workspace autosave", e);
+		}
+	}
+
 	public void saveWorkspaceDirectlyAndWait() {
 		LOG.info("Saving the workspace by direct request");
 

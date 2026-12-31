@@ -57,6 +57,7 @@ import net.mcreator.workspace.CorruptedWorkspaceFileException;
 import net.mcreator.workspace.MissingGeneratorFeaturesException;
 import net.mcreator.workspace.UnsupportedGeneratorException;
 import net.mcreator.workspace.Workspace;
+import net.mcreator.workspace.compatibility.WorkspaceCompatibility;
 import net.mcreator.workspace.elements.VariableTypeLoader;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -347,6 +348,8 @@ public final class MCreatorApplication {
 			}
 		} catch (MissingGeneratorFeaturesException e) {
 			LOG.error("Failed to open workspace due to missing plugins", e);
+		} catch (WorkspaceCompatibility.WorkspaceConversionCancelledException e) {
+			LOG.info("Workspace compatibility conversion cancelled: {}", e.getMessage());
 		} catch (IOException | UnsupportedGeneratorException e) {
 			LOG.error("Failed to open workspace!", e);
 			reportFailedWorkspaceOpen(e);

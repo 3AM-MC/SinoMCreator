@@ -291,8 +291,8 @@ public abstract class MCreator extends MCreatorFrame {
 							&& !Launcher.version.isDevelopment());
 		}
 
-		if (workspace.getMCreatorVersion()
-				< Launcher.version.versionlong) { // if this is the case, update the workspace files
+		if (workspace.getMCreatorVersion() < Launcher.version.versionlong
+				|| workspace.isCompatibilityConversionApplied()) { // update workspace files / regenerate after conversion
 			RegenerateCodeAction.regenerateCode(this, true, true);
 			workspace.setMCreatorVersion(Launcher.version.versionlong);
 			workspace.getFileManager().saveWorkspaceDirectlyAndWait();

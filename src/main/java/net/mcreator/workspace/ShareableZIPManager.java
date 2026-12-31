@@ -25,6 +25,7 @@ import net.mcreator.ui.MCreator;
 import net.mcreator.ui.dialogs.ProgressDialog;
 import net.mcreator.ui.init.L10N;
 import net.mcreator.workspace.elements.ModElement;
+import net.mcreator.workspace.compatibility.WorkspaceCompatibility;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -147,6 +148,9 @@ public class ShareableZIPManager {
 			} catch (UnsupportedGeneratorException | MissingGeneratorFeaturesException e) {
 				// Exception that already prompted user action resulting in us landing here happened before
 				// So we just cancel the import at this point by returning null
+				retval.set(null);
+			} catch (WorkspaceCompatibility.WorkspaceConversionCancelledException e) {
+				LOG.info("Workspace import cancelled during compatibility conversion: {}", e.getMessage());
 				retval.set(null);
 			} catch (Exception e) {
 				LOG.error("Failed to import workspace", e);

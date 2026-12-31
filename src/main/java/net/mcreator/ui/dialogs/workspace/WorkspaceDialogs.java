@@ -51,6 +51,7 @@ import net.mcreator.util.FilenameUtilsPatched;
 import net.mcreator.workspace.MissingGeneratorFeaturesException;
 import net.mcreator.workspace.Workspace;
 import net.mcreator.workspace.WorkspaceUtils;
+import net.mcreator.workspace.compatibility.WorkspaceCompatibility;
 import net.mcreator.workspace.settings.WorkspaceSettings;
 import net.mcreator.workspace.settings.WorkspaceSettingsChange;
 
@@ -679,6 +680,8 @@ public class WorkspaceDialogs {
 		try {
 			WorkspaceUtils.verifyPluginRequirements(workspace, generatorConfiguration);
 		} catch (MissingGeneratorFeaturesException e) {
+			if (parent != null && WorkspaceCompatibility.tryConvertUnsupportedModElements(parent, workspace, e))
+				return;
 			if (parent != null) {
 				ThreadUtil.runOnSwingThreadAndWait(() -> {
 					StringBuilder problems = new StringBuilder();
@@ -692,6 +695,8 @@ public class WorkspaceDialogs {
 			}
 			throw e;
 		}
+		if (parent != null)
+			WorkspaceCompatibility.convertNewerWorkspaceWithoutUnsupportedElements(parent, workspace);
 	}
 
 }

@@ -31,6 +31,7 @@ import net.mcreator.ui.component.util.ThreadUtil;
 import net.mcreator.ui.dialogs.workspace.GeneratorSelector;
 import net.mcreator.ui.dialogs.workspace.WorkspaceDialogs;
 import net.mcreator.ui.init.L10N;
+import net.mcreator.workspace.compatibility.WorkspaceCompatibility;
 import net.mcreator.workspace.elements.*;
 import net.mcreator.workspace.localhistory.HistoryManager;
 import net.mcreator.workspace.misc.CreativeTabsOrder;
@@ -84,6 +85,7 @@ public class Workspace implements Closeable, IGeneratorProvider {
 	protected transient Generator generator;
 	private transient boolean regenerateRequired = false;
 	private transient boolean failingGradleDependencies = false;
+	private transient boolean compatibilityConversionApplied = false;
 
 	@Nonnull private final transient WorkspaceInfo workspaceInfo;
 
@@ -252,7 +254,18 @@ public class Workspace implements Closeable, IGeneratorProvider {
 
 	public void removeModElement(ModElement element) {
 		// first, we delete all associated files, in case generator later fails to do so
-		element.getAssociatedFiles().forEach(f -> GradleTrackingFileIO.deleteFile(this, f));
+		element.getAssociatedFiles().forEach(f -> {
+			if (generator == null) {
+				// During compatibility verification of a newer workspace the generator is not loaded yet
+				if (f.isDirectory()) {
+					FileIO.deleteDir(f);
+				} else {
+					f.delete();
+				}
+			} else {
+				GradleTrackingFileIO.deleteFile(this, f);
+			}
+		});
 
 		if (!mod_elements.contains(element)) // skip if it is not present on the list already
 			return;
@@ -345,7 +358,8 @@ public class Workspace implements Closeable, IGeneratorProvider {
 
 			LOG.info("Closing workspace");
 
-			generator.close();
+			if (generator != null)
+				generator.close();
 			fileManager.close();
 			userSettingsManager.close();
 			historyManager.close();
@@ -354,6 +368,29 @@ public class Workspace implements Closeable, IGeneratorProvider {
 
 	public boolean isClosing() {
 		return isClosing;
+	}
+
+	public boolean isCompatibilityConversionApplied() {
+		return compatibilityConversionApplied;
+	}
+
+	public void markCompatibilityConversionApplied() {
+		this.compatibilityConversionApplied = true;
+	}
+
+	/**
+	 * Terminates this workspace instance after an aborted load (for example a cancelled compatibility conversion)
+	 * without saving it, so the workspace file on disk stays exactly as it was when loading started.
+	 */
+	public void abortLoadWithoutSaving() {
+		if (!isClosing) {
+			isClosing = true;
+			LOG.info("Aborting workspace load without saving changes");
+			if (generator != null)
+				generator.close();
+			fileManager.closeWithoutSaving();
+			historyManager.close();
+		}
 	}
 
 	@Override public boolean equals(Object o) {
@@ -515,8 +552,13 @@ public class Workspace implements Closeable, IGeneratorProvider {
 					if (selectedGenerator != null) {
 						// Check if the workspace is compatible with the selected generator
 						// and if not, exception will be thrown at this point
-						WorkspaceDialogs.verifyWorkspaceForCompatibilityWithGeneratorAndPlugins(ui, retval,
-								selectedGenerator);
+						try {
+							WorkspaceDialogs.verifyWorkspaceForCompatibilityWithGeneratorAndPlugins(ui, retval,
+									selectedGenerator);
+						} catch (WorkspaceCompatibility.WorkspaceConversionCancelledException e) {
+							retval.abortLoadWithoutSaving();
+							throw e;
+						}
 
 						// Call generator cleanup for switch before new generator is set for the workspace
 						WorkspaceGeneratorSetup.cleanupGeneratorForSwitchTo(retval,
@@ -559,8 +601,13 @@ public class Workspace implements Closeable, IGeneratorProvider {
 			}
 
 			// Detect plugin requirements
-			WorkspaceDialogs.verifyWorkspaceForCompatibilityWithGeneratorAndPlugins(ui, retval,
-					retval.getGeneratorConfiguration());
+			try {
+				WorkspaceDialogs.verifyWorkspaceForCompatibilityWithGeneratorAndPlugins(ui, retval,
+						retval.getGeneratorConfiguration());
+			} catch (WorkspaceCompatibility.WorkspaceConversionCancelledException e) {
+				retval.abortLoadWithoutSaving();
+				throw e;
+			}
 
 			retval.reloadModElements(); // reload mod element icons and register reference to this workspace for all of them
 			retval.reloadFolderStructure(); // assign parents to the folders
