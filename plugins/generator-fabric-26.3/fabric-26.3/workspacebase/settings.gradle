@@ -1,4 +1,4 @@
-// Fixed China-only Maven plugin repositories.
+// China-first Maven plugin repositories, with Fabric's official repository as fallback.
 pluginManagement {
     repositories {
         maven {
@@ -24,6 +24,11 @@ pluginManagement {
         maven {
             name = 'BMCLAPI'
             url = 'https://bmclapi2.bangbang93.com/maven/'
+        }
+        // Fabric Loom snapshots are not carried by the mirrors above.
+        maven {
+            name = 'FabricMC'
+            url = 'https://maven.fabricmc.net/'
         }
     }
 }

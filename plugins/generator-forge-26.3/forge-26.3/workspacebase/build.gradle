@@ -26,8 +26,9 @@ minecraft {
     }
 }
 
-// Fixed China-only project repositories. Plugin resolution is configured in settings.gradle.
+// China-first project repositories. Plugin resolution is configured in settings.gradle.
 // minecraft.mavenizer is a local generated Maven repository, not a remote endpoint.
+// Forge and Mojang official repositories stay as fallbacks for artifacts the mirrors do not carry.
 repositories {
     minecraft.mavenizer(it)
     maven { name = 'AliyunPublic'; url = 'https://maven.aliyun.com/repository/public' }
@@ -35,19 +36,23 @@ repositories {
     maven { name = 'TencentPublic'; url = 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/' }
     maven { name = 'HuaweiPublic'; url = 'https://repo.huaweicloud.com/repository/maven/' }
     maven { name = 'BMCLAPI'; url = 'https://bmclapi2.bangbang93.com/maven/' }
+    maven { name = 'MinecraftForge'; url = 'https://maven.minecraftforge.net/' }
+    maven { name = 'MinecraftLibraries'; url = 'https://libraries.minecraft.net/' }
 }
 
-// Defensive guard: remove remote repositories outside the China allowlist, including any
-// repository injected by a plugin after this block is evaluated. Local file repositories
-// (for example minecraft.mavenizer) remain available. This only controls Gradle's repository
-// handler; direct HTTP clients inside third-party plugin code are outside its visibility.
-def chinaRepositoryHosts = [
+// Defensive guard: keep only the China mirrors above and the explicit official fallbacks,
+// including repositories injected by a plugin after this block is evaluated. Local file
+// repositories (for example minecraft.mavenizer) remain available. This only controls Gradle's
+// repository handler; direct HTTP clients inside third-party plugin code are outside its visibility.
+def allowedRepositoryHosts = [
         'maven.aliyun.com',
         'mirrors.cloud.tencent.com',
         'repo.huaweicloud.com',
-        'bmclapi2.bangbang93.com'
+        'bmclapi2.bangbang93.com',
+        'maven.minecraftforge.net',
+        'libraries.minecraft.net'
 ] as Set
-def removeNonChinaRepositories = {
+def removeNonAllowedRepositories = {
     def forbiddenRepositories = []
     repositories.each { repo ->
         if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
@@ -55,7 +60,7 @@ def removeNonChinaRepositories = {
             if (repoUrl == null || repoUrl.scheme == 'file') {
                 return
             }
-            if (!chinaRepositoryHosts.contains(repoUrl.host)) {
+            if (!allowedRepositoryHosts.contains(repoUrl.host)) {
                 forbiddenRepositories.add(repo)
             }
         } else {
@@ -63,12 +68,12 @@ def removeNonChinaRepositories = {
         }
     }
     forbiddenRepositories.each { repo ->
-        logger.warn('Removing non-China repository ' + repo.name)
+        logger.warn('Removing non-allowlisted repository ' + repo.name)
         repositories.remove(repo)
     }
 }
-afterEvaluate { removeNonChinaRepositories() }
-gradle.projectsEvaluated { removeNonChinaRepositories() }
+afterEvaluate { removeNonAllowedRepositories() }
+gradle.projectsEvaluated { removeNonAllowedRepositories() }
 
 dependencies {
     implementation minecraft.dependency('net.minecraftforge:forge:26.3-66.1.9')

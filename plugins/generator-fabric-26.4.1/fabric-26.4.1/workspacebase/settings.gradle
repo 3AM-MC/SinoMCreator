@@ -1,2 +1,2 @@
-// Plugin repositories are cleared and replaced with fixed China-only mirrors.
+// Plugin repositories: fixed China mirrors first, FabricMC official repository as fallback.
 apply from: new File(settingsDir, 'gradle/network-profile-settings.gradle')

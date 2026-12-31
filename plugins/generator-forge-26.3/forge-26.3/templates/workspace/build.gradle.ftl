@@ -26,30 +26,54 @@ minecraft {
     }
 }
 
-// The network profile is decided once in settings.gradle. ForgeGradle 7 installs
-// its repositories from inside this block, so the mirrors are ordered in front of
-// minecraft.mavenizer instead of being declared in settings.
+// China-first project repositories. Plugin resolution is configured in settings.gradle.
+// minecraft.mavenizer is a local generated Maven repository, not a remote endpoint.
+// Forge and Mojang official repositories stay as fallbacks for artifacts the mirrors do not carry.
 repositories {
-    def networkProfile = gradle.ext.has('networkProfile') ? gradle.ext.networkProfile.toString() : 'official'
-    def probedRegional = gradle.ext.has('networkProfileSource') && gradle.ext.networkProfileSource == 'probed'
-
-    if (networkProfile == 'cn') {
-        maven { name = 'AliyunPublic'; url = 'https://maven.aliyun.com/repository/public' }
-        maven { name = 'TencentPublic'; url = 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/' }
-        maven { name = 'HuaweiPublic'; url = 'https://repo.huaweicloud.com/repository/maven/' }
-        if (!probedRegional) {
-            maven { name = 'BMCLAPI'; url = 'https://bmclapi2.bangbang93.com/maven' }
-        }
-    } else if (networkProfile == 'ru') {
-        maven { name = 'GitVerseCentral'; url = 'https://mvn-mirror.gitverse.ru' }
-        maven { name = 'GoogleCentral'; url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
-    }
-
     minecraft.mavenizer(it)
-    maven fg.forgeMaven
-    maven fg.minecraftLibsMaven
-    mavenCentral()
+    maven { name = 'AliyunPublic'; url = 'https://maven.aliyun.com/repository/public' }
+    maven { name = 'AliyunCentral'; url = 'https://maven.aliyun.com/repository/central' }
+    maven { name = 'TencentPublic'; url = 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/' }
+    maven { name = 'HuaweiPublic'; url = 'https://repo.huaweicloud.com/repository/maven/' }
+    maven { name = 'BMCLAPI'; url = 'https://bmclapi2.bangbang93.com/maven/' }
+    maven { name = 'MinecraftForge'; url = 'https://maven.minecraftforge.net/' }
+    maven { name = 'MinecraftLibraries'; url = 'https://libraries.minecraft.net/' }
 }
+
+// Defensive guard: keep only the China mirrors above and the explicit official fallbacks,
+// including repositories injected by a plugin after this block is evaluated. Local file
+// repositories (for example minecraft.mavenizer) remain available. This only controls Gradle's
+// repository handler; direct HTTP clients inside third-party plugin code are outside its visibility.
+def allowedRepositoryHosts = [
+        'maven.aliyun.com',
+        'mirrors.cloud.tencent.com',
+        'repo.huaweicloud.com',
+        'bmclapi2.bangbang93.com',
+        'maven.minecraftforge.net',
+        'libraries.minecraft.net'
+] as Set
+def removeNonAllowedRepositories = {
+    def forbiddenRepositories = []
+    repositories.each { repo ->
+        if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
+            def repoUrl = repo.url
+            if (repoUrl == null || repoUrl.scheme == 'file') {
+                return
+            }
+            if (!allowedRepositoryHosts.contains(repoUrl.host)) {
+                forbiddenRepositories.add(repo)
+            }
+        } else {
+            forbiddenRepositories.add(repo)
+        }
+    }
+    forbiddenRepositories.each { repo ->
+        logger.warn('Removing non-allowlisted repository ' + repo.name)
+        repositories.remove(repo)
+    }
+}
+afterEvaluate { removeNonAllowedRepositories() }
+gradle.projectsEvaluated { removeNonAllowedRepositories() }
 
 dependencies {
     implementation minecraft.dependency('net.minecraftforge:forge:26.3-66.1.9')

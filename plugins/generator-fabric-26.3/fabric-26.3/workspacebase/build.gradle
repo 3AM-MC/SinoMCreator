@@ -7,7 +7,7 @@ ext.loom_libraries_base = 'https://bmclapi2.bangbang93.com/maven/'
 ext.loom_resources_base = 'https://bmclapi2.bangbang93.com/assets/'
 ext.loom_version_manifests = 'https://bmclapi2.bangbang93.com/mc/game/version_manifest.json'
 
-// Fixed China-only project repositories. Plugin resolution is configured in settings.gradle.
+// China-first project repositories. Plugin resolution is configured in settings.gradle.
 repositories {
     maven {
         name = 'AliyunPublic'
@@ -28,6 +28,11 @@ repositories {
     maven {
         name = 'BMCLAPI'
         url = 'https://bmclapi2.bangbang93.com/maven/'
+    }
+    // Fallback for Fabric artifacts (Loader, Fabric API) not carried by the mirrors above.
+    maven {
+        name = 'FabricMC'
+        url = 'https://maven.fabricmc.net/'
     }
 }
 
