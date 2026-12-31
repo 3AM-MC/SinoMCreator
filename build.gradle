@@ -164,7 +164,11 @@ dependencies {
     implementation "de.javagl:obj:0.4.0"
     implementation "com.univocity:univocity-parsers:2.9.1"
     implementation "org.slf4j:slf4j-nop:2.0.20"
-    // Gradle 9.9.3 Tooling API and the API classes it exposes are supplied as local jars from the Gradle distribution.
+    // Gradle 9.9.3 Tooling API: the jars in a Gradle distribution's lib/ are thin pieces that depend on each other
+    // at runtime, so the consumer-side runtime set is vendored under lib/gradle-runtime (see README.md there).
+    // Libraries the application already ships (Guava, SLF4J, commons-io, ...) are not duplicated; ASM is bundled
+    // with the runtime set because the application does not provide it.
+    implementation fileTree(dir: 'lib/gradle-runtime', include: ['*.jar'])
     implementation "net.java.balloontip:balloontip:1.2.4.1"
     implementation "com.atlassian.commonmark:commonmark:0.17.0"
     implementation "com.atlassian.commonmark:commonmark-ext-autolink:0.17.0"
